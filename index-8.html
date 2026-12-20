@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>每日箴言 查經 PPT 產生器</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.js"></script>
+<style>
+  :root{
+    --bg:#fcf8eb; --card:#ffffff; --ink:#2b2418; --muted:#7a6e58; --accent:#8a5a2b; --accent-2:#24424a;
+    --line:#e6dcc3; --ok:#2e7d4f; --warn:#b3261e;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#1c1a15; --card:#26231c; --ink:#f3ecd9; --muted:#b5a98e; --accent:#e0a867; --accent-2:#7fb2bd; --line:#3b362a; --ok:#6fcf97; --warn:#ff8a80; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;line-height:1.6}
+  .wrap{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+  h1{font-size:1.5rem;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 20px;font-size:.95rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+  .step{font-weight:700;color:var(--accent);margin-bottom:8px}
+  select,textarea,button{font:inherit;color:inherit}
+  select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+  textarea{min-height:96px;resize:vertical}
+  .hint{color:var(--muted);font-size:.85rem;margin-top:6px}
+  .opts label{display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointer}
+  .opts input{margin-top:6px}
+  button.primary{width:100%;padding:14px;border:0;border-radius:12px;background:var(--accent-2);color:#fff;font-weight:700;font-size:1.05rem;cursor:pointer}
+  button.primary:disabled{opacity:.5;cursor:not-allowed}
+  .status{font-size:.9rem;margin-top:8px;color:var(--muted)}
+  .status.ok{color:var(--ok)} .status.err{color:var(--warn)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.9rem}
+  .chip.bad{border-color:var(--warn);color:var(--warn)}
+  .warns{margin:8px 0 0;padding-left:18px;color:var(--warn);font-size:.9rem}
+  .examples button{background:none;border:1px dashed var(--line);border-radius:8px;padding:2px 8px;margin:4px 6px 0 0;cursor:pointer;font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>每日箴言 查經 PPT 產生器</h1>
+  <p class="sub">揀一課每日箴言，輸入要讀的經文，一鍵生成 PowerPoint。</p>
+
+  <div class="card">
+    <div class="step">① 揀選課數</div>
+    <select id="lesson"></select>
+    <div class="status" id="lessonStatus"></div>
+  </div>
+
+  <div class="card">
+    <div class="step">② 輸入聖經經文（可留空）</div>
+    <textarea id="refs" placeholder="例如：哥林多前書3:4-5,7,約翰福音1:1-10"></textarea>
+    <div class="hint">格式：書卷名 章:節。同一章多節用逗號，例如 3:4-5,7；多段經文直接接上書卷名，例如 …,約翰福音1:1-10。也可以用簡稱（林前、約、太…），或只寫章數（詩篇23）。</div>
+    <div class="examples">
+      <button type="button" data-ex="哥林多前書3:4-5,7,約翰福音1:1-10">範例一</button>
+      <button type="button" data-ex="羅馬書8:28-39">範例二</button>
+      <button type="button" data-ex="詩篇23">範例三</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <ul class="warns" id="warns"></ul>
+    <div class="status" id="bibleStatus">聖經資料載入中…</div>
+  </div>
+
+  <div class="card opts">
+    <div class="step">③ 內容選項</div>
+    <label><input type="checkbox" id="optIntro" checked> <span>包括引言</span></label>
+    <label><input type="checkbox" id="optMemory" checked> <span>包括每日箴言（金句）</span></label>
+    <label><input type="checkbox" id="optNotes"> <span>包括釋經講義（組長參考，答案會出現在投影片，預設不勾選）</span></label>
+  </div>
+
+  <button class="primary" id="go" disabled>生成 PowerPoint</button>
+  <div class="status" id="goStatus"></div>
+</div>
+
+<script>
+'use strict';
+/* ====================== 設定 ====================== */
+const CFG = {
+  lessonBase: 'https://cokcok1.github.io/dorothy/',
+  lessonFile: n => '每日箴言' + n + '.html',
+  bibleUrl: 'https://cokcok1.github.io/dorothy/chinese_union_trad.txt',
+  lessonCount: 23,
+  font: 'Microsoft JhengHei'
+};
+
+/* ====================== 聖經資料 ====================== */
+function parseBible(text){
+  const db = {}, order = [];
+  text.split(/\r?\n/).forEach(line=>{
+    const m = line.match(/^(\D+?)(\d+):(\d+)\s*(.*)$/);
+    if(!m) return;
+    let b = m[1].trim();
+    if(b === '啓示錄') b = '啟示錄';
+    if(!db[b]){ db[b] = {}; order.push(b); }
+    if(!db[b][m[2]]) db[b][m[2]] = {};
+    db[b][m[2]][m[3]] = m[4].trim();
+  });
+  return {db, order};
+}
+
+const BOOK_ALIASES = {
+  '創世記':['創'],'出埃及記':['出'],'利未記':['利'],'民數記':['民'],'申命記':['申'],
+  '約書亞記':['書'],'士師記':['士'],'路得記':['得'],'撒母耳記上':['撒上'],'撒母耳記下':['撒下'],
+  '列王紀上':['王上','列王記上'],'列王紀下':['王下','列王記下'],'歷代志上':['代上'],'歷代志下':['代下'],
+  '以斯拉記':['拉'],'尼希米記':['尼'],'以斯帖記':['斯'],'約伯記':['伯'],'詩篇':['詩'],'箴言':['箴'],
+  '傳道書':['傳'],'雅歌':['歌'],'以賽亞書':['賽'],'耶利米書':['耶'],'耶利米哀歌':['哀'],
+  '以西結書':['結'],'但以理書':['但'],'何西阿書':['何'],'約珥書':['珥'],'阿摩司書':['摩'],
+  '俄巴底亞書':['俄'],'約拿書':['拿'],'彌迦書':['彌'],'那鴻書':['鴻'],'哈巴谷書':['哈'],
+  '西番雅書':['番'],'哈該書':['該'],'撒迦利亞書':['亞'],'瑪拉基書':['瑪'],
+  '馬太福音':['太'],'馬可福音':['可'],'路加福音':['路'],'約翰福音':['約'],'使徒行傳':['徒'],
+  '羅馬書':['羅'],'哥林多前書':['林前','林前書'],'哥林多後書':['林後','林後書'],'加拉太書':['加'],
+  '以弗所書':['弗'],'腓立比書':['腓'],'歌羅西書':['西'],'帖撒羅尼迦前書':['帖前'],
+  '帖撒羅尼迦後書':['帖後'],'提摩太前書':['提前'],'提摩太後書':['提後'],'提多書':['多'],
+  '腓利門書':['門'],'希伯來書':['來'],'雅各書':['雅'],'彼得前書':['彼前'],'彼得後書':['彼後'],
+  '約翰一書':['約一','約壹','約翰壹書'],'約翰二書':['約二','約貳','約翰貳書'],
+  '約翰三書':['約三','約參','約翰參書'],'猶大書':['猶'],'啟示錄':['啟','啓示錄','啓','啟示']
+};
+/* 常見別名（其他譯名） */
+const EXTRA_ALIASES = {'哥林多前書':['林哥多前書'],'哥林多後書':['林哥多後書'],'列王紀上':[],'撒母耳記上':['撒母耳上'],'撒母耳記下':['撒母耳下']};
+
+const NAME_TO_BOOK = {};
+Object.keys(BOOK_ALIASES).forEach(b=>{
+  NAME_TO_BOOK[b] = b;
+  BOOK_ALIASES[b].forEach(a=>NAME_TO_BOOK[a] = b);
+  (EXTRA_ALIASES[b]||[]).forEach(a=>NAME_TO_BOOK[a] = b);
+});
+const BOOK_RE = new RegExp(
+  Object.keys(NAME_TO_BOOK).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'), 'g'
+);
+
+/* 將輸入轉成 [{book, chapter, from, to, whole?, display}] */
+function parseRefs(input, bible){
+  const warnings = [];
+  const results = [];   // { book, label, verses:[{c,v,text}] }
+  if(!input.trim()) return {results, warnings};
+
+  let s = input
+    .replace(/[：﹕]/g, ':').replace(/[－—–~～至到]/g, '-')
+    .replace(/[，、；;。]/g, ',').replace(/\u3000/g, ' ')
+    .replace(/(\d+)\s*章\s*(\d+)\s*節?/g, '$1:$2')
+    .replace(/(\d+)\s*[章節]/g, '$1')
+    .replace(/第/g, '');
+  // 全形數字轉半形
+  s = s.replace(/[０-９]/g, d=>String.fromCharCode(d.charCodeAt(0)-0xFEE0));
+
+  const marks = [];
+  let m; BOOK_RE.lastIndex = 0;
+  while((m = BOOK_RE.exec(s))) marks.push({name:m[0], start:m.index, end:m.index+m[0].length});
+  if(!marks.length){ warnings.push('找不到書卷名稱，請檢查輸入。'); return {results, warnings}; }
+  const stray = s.slice(0, marks[0].start).trim();
+  if(stray) warnings.push('「'+stray+'」前面沒有書卷名，已忽略。');
+
+  marks.forEach((mk, i)=>{
+    const book = NAME_TO_BOOK[mk.name];
+    const rest = s.slice(mk.end, i+1<marks.length ? marks[i+1].start : s.length);
+    const bookData = bible.db[book];
+    if(!bookData){ warnings.push('聖經資料中找不到「'+book+'」。'); return; }
+    const tokens = rest.split(/[,\s]+/).filter(Boolean);
+    if(!tokens.length){ warnings.push('「'+mk.name+'」後面沒有章節。'); return; }
+
+    let curChap = null;
+    const items = [];   // {c, v}
+    const addRange = (c, a, b, label)=>{
+      const ch = bookData[c];
+      if(!ch){ warnings.push(book+' 沒有第 '+c+' 章。'); return; }
+      const maxV = Math.max.apply(null, Object.keys(ch).map(Number));
+      if(a == null){ a = 1; b = maxV; }
+      if(b == null) b = a;
+      if(a > b){ const t=a; a=b; b=t; }
+      if(a > maxV){ warnings.push(book+' '+c+' 章只有 '+maxV+' 節（找不到第 '+a+' 節）。'); return; }
+      if(b > maxV){ warnings.push(book+' '+c+' 章只有 '+maxV+' 節，已截至第 '+maxV+' 節。'); b = maxV; }
+      for(let v=a; v<=b; v++) if(ch[v]!=null) items.push({c:+c, v, text:ch[v]});
+    };
+    tokens.forEach(tk=>{
+      let t;
+      if((t = tk.match(/^(\d+):(\d+)-(\d+):(\d+)$/))){          // 3:16-4:2
+        const c1=+t[1], v1=+t[2], c2=+t[3], v2=+t[4];
+        for(let c=c1;c<=c2;c++){
+          const ch = bookData[c]; if(!ch){ warnings.push(book+' 沒有第 '+c+' 章。'); continue; }
+          const maxV = Math.max.apply(null, Object.keys(ch).map(Number));
+          addRange(c, c===c1?v1:1, c===c2?v2:maxV);
+        }
+        curChap = c2;
+      } else if((t = tk.match(/^(\d+):(\d+)(?:-(\d+))?$/))){    // 3:4 / 3:4-5
+        curChap = +t[1]; addRange(curChap, +t[2], t[3]?+t[3]:null);
+      } else if((t = tk.match(/^(\d+):$/))){                     // 3:
+        curChap = +t[1]; addRange(curChap, null, null);
+      } else if((t = tk.match(/^(\d+)(?:-(\d+))?$/))){
+        if(curChap == null){                                     // 只有章數
+          const c1 = +t[1], c2 = t[2]?+t[2]:c1;
+          for(let c=Math.min(c1,c2); c<=Math.max(c1,c2); c++) addRange(c, null, null);
+          curChap = null;
+        } else addRange(curChap, +t[1], t[2]?+t[2]:null);        // 7 / 7-9
+      } else warnings.push('無法理解「'+tk+'」（'+mk.name+'）。');
+    });
+    if(!items.length) return;
+
+    // 去重、排序（維持輸入順序、同章內不重複）
+    const seen = new Set(), uniq = [];
+    items.forEach(x=>{ const k=x.c+':'+x.v; if(!seen.has(k)){ seen.add(k); uniq.push(x); } });
+    results.push({book, label: buildLabel(book, uniq, bookData), verses: uniq});
+  });
+  return {results, warnings};
+}
+
+/* 產生標題文字，如「哥林多前書 3:4-5, 7」 */
+function buildLabel(book, verses, bookData){
+  const byChap = [];
+  verses.forEach(x=>{
+    let g = byChap[byChap.length-1];
+    if(!g || g.c !== x.c){ g = {c:x.c, vs:[]}; byChap.push(g); }
+    g.vs.push(x.v);
+  });
+  const parts = byChap.map(g=>{
+    const maxV = Math.max.apply(null, Object.keys(bookData[g.c]).map(Number));
+    const runs = []; let start = g.vs[0], prev = g.vs[0];
+    for(let i=1;i<=g.vs.length;i++){
+      const v = g.vs[i];
+      if(v === prev+1){ prev = v; continue; }
+      runs.push(start===prev ? ''+start : start+'-'+prev);
+      start = prev = v;
+    }
+    if(g.vs[0]===1 && g.vs.length===maxV) return g.c+'章';
+    return g.c+':'+runs.join(', ');
+  });
+  return book+' '+parts.join('；');
+}
+
+/* ====================== 每日箴言解析 ====================== */
+function cleanText(node){
+  const c = node.cloneNode(true);
+  c.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));
+  c.querySelectorAll('.write-line,script,style').forEach(e=>e.remove());
+  return c.textContent.split('\n').map(l=>l.replace(/[ \t\u00a0]+/g,' ').trim()).filter(Boolean).join('\n');
+}
+
+function parseLesson(html){
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const roots = Array.from(doc.querySelectorAll('.page-content'));
+  const lesson = { label:'每日箴言', title:'', blocks:[] };
+  let notes = false, pendingHeading = '';
+
+  const push = b => { b.notes = notes; lesson.blocks.push(b); };
+
+  function tableRows(tbl){
+    const head = Array.from(tbl.querySelectorAll('thead th')).map(th=>cleanText(th));
+    const rows = Array.from(tbl.querySelectorAll('tbody tr')).map(tr=>Array.from(tr.children).map(td=>cleanText(td)));
+    return {head, rows};
+  }
+
+  function handle(el){
+    const tag = el.tagName;
+    if(['SCRIPT','STYLE','FOOTER'].includes(tag) || el.classList.contains('page-footer')) return;
+    const cls = el.classList;
+    if(cls.contains('lesson-header')){
+      const l = el.querySelector('.book-label'); const t = el.querySelector('.lesson-title');
+      if(l) lesson.label = cleanText(l);
+      if(t) lesson.title = cleanText(t);
+      return;
+    }
+    if(tag === 'H1'){ if(!lesson.title) lesson.title = cleanText(el); return; }
+    if(tag === 'H2'){ notes = true; push({type:'heading', text:cleanText(el)}); return; }
+    if(tag === 'H3'){ pendingHeading = cleanText(el); return; }
+    if(tag === 'TABLE'){
+      const {head, rows} = tableRows(el);
+      let type = 'table';
+      if(cls.contains('scripture-table')) type = 'scripture';
+      else if(cls.contains('growth-table')) type = 'growth';
+      else if(cls.contains('memory-table')) type = 'memory';
+      push({type, head, rows, heading: pendingHeading, blank: cls.contains('growth-blank')});
+      pendingHeading = '';
+      return;
+    }
+    if(cls.contains('question')){
+      const p = Array.from(el.children).filter(c=>c.tagName==='P').map(cleanText).join('\n');
+      const subs = Array.from(el.querySelectorAll('.sub-q')).map(cleanText);
+      push({type:'question', text:p, subs});
+      return;
+    }
+    if(cls.contains('notes-item')){ push({type:'note', text:cleanText(el)}); return; }
+    if(tag === 'P'){ const t = cleanText(el); if(t) push({type:'para', text:t}); return; }
+    if(el.children.length && !cls.contains('sub-q')){ Array.from(el.children).forEach(handle); return; }
+    const t = cleanText(el); if(t) push({type:'para', text:t});
+  }
+  roots.forEach(r=>Array.from(r.children).forEach(handle));
+  if(!roots.length) throw new Error('無法辨認這一課的版面（找不到 .page-content）。');
+  return lesson;
+}
+
+/* ====================== PPT 生成 ====================== */
+const W = 13.333, H = 7.5;
+const THEME = {
+  cream:'FCF8EB', ink:'2B2418', brown:'8A5A2B', teal:'24424A', gold:'E8B04A',
+  rowAlt:'F4ECD6', line:'D9CBA3', green:'3F6B4F', greenBg:'EEF4EC', white:'FFFFFF'
+};
+
+const cpl = (widthIn, pt) => Math.max(4, Math.floor(widthIn / (pt/72 * 1.02)));
+const lineH = pt => pt/72 * 1.45;
+function linesFor(text, charsPerLine){
+  return String(text).split('\n').reduce((n,l)=>n + Math.max(1, Math.ceil(l.length / charsPerLine)), 0);
+}
+
+function addBase(pptx, title, opts){
+  opts = opts || {};
+  const s = pptx.addSlide();
+  s.background = { color: opts.bg || THEME.cream };
+  s.addShape(pptx.ShapeType.rect, {x:0,y:0,w:W,h:0.16,fill:{color: opts.bar || THEME.brown}, line:{color: opts.bar || THEME.brown}});
+  if(title){
+    s.addText(title, {x:0.6,y:0.3,w:W-1.2,h:0.8,fontFace:CFG.font,fontSize:opts.titleSize||28,bold:true,color:opts.titleColor||THEME.brown,valign:'middle',fit:'shrink'});
+  }
+  if(opts.tag){
+    s.addText(opts.tag, {x:W-3.6,y:0.3,w:3.0,h:0.4,fontFace:CFG.font,fontSize:14,color:opts.tagColor||THEME.green,bold:true,align:'right'});
+  }
+  return s;
+}
+
+function paginateParas(paras, cplv, maxLines){
+  const pages = []; let cur = [], used = 0;
+  const flush = ()=>{ if(cur.length){ pages.push(cur); cur=[]; used=0; } };
+  paras.forEach(p=>{
+    let text = p;
+    while(text){
+      const need = linesFor(text, cplv) + 0.4;
+      if(used + need <= maxLines || !cur.length && need <= maxLines){ cur.push(text); used += need; text=''; }
+      else if(!cur.length){                         // 單段太長 → 切開
+        const take = Math.floor(maxLines * cplv * 0.9);
+        cur.push(text.slice(0,take)); used = maxLines; text = text.slice(take); flush();
+      } else flush();
+    }
+  });
+  flush();
+  return pages;
+}
+
+function addTextSlides(pptx, paras, title, opt){
+  opt = opt || {};
+  const pt = opt.size || 24;
+  const area = {x:0.7,y:1.3,w:W-1.4,h:H-1.9};
+  const pages = paginateParas(paras, cpl(area.w, pt), Math.floor(area.h / lineH(pt)));
+  pages.forEach((page,i)=>{
+    const s = addBase(pptx, title + (pages.length>1 ? '（'+(i+1)+'/'+pages.length+'）' : ''), opt.base);
+    s.addText(page.map(t=>({text:t, options:{breakLine:true, paraSpaceAfter:10}})),
+      {x:area.x,y:area.y,w:area.w,h:area.h,fontFace:CFG.font,fontSize:pt,color:THEME.ink,valign:'top',lineSpacingMultiple:1.15});
+  });
+}
+
+/* 通用表格分頁。cols:[{w, align}]，rows: string[][] */
+function addTableSlides(pptx, title, head, rows, colW, opt){
+  opt = opt || {};
+  const pt = opt.size || 18, area = {x:0.5,y:1.25,w:W-1.0,h:H-1.75};
+  const totalW = colW.reduce((a,b)=>a+b,0), ws = colW.map(w=>w/totalW*area.w);
+  const rowH = r => Math.max(opt.minRow||0.5, Math.max.apply(null, r.map((c,i)=>linesFor(c, cpl(ws[i]-0.2, pt)))) * lineH(pt) + 0.18);
+  const headH = head && head.length ? 0.5 : 0;
+  const pages = []; let cur = [], used = headH;
+  rows.forEach(r=>{
+    const h = rowH(r);
+    if(cur.length && used + h > area.h){ pages.push(cur); cur=[]; used=headH; }
+    cur.push({r,h}); used += h;
+  });
+  if(cur.length) pages.push(cur);
+  pages.forEach((page,pi)=>{
+    const s = addBase(pptx, title + (pages.length>1 ? '（'+(pi+1)+'/'+pages.length+'）' : ''), opt.base);
+    const border = {type:'solid', color:THEME.line, pt:0.75};
+    const data = [];
+    if(headH) data.push(head.map(h=>({text:h, options:{bold:true,color:THEME.white,fill:{color:opt.headFill||THEME.brown},fontSize:pt-2,align:'center',valign:'middle',border}})));
+    page.forEach((x,ri)=>{
+      data.push(x.r.map((c,ci)=>({text:c, options:{fontSize:pt,color:THEME.ink,fill:{color: ri%2 ? THEME.rowAlt : THEME.white},align:(opt.align&&opt.align[ci])||'left',valign:'middle',border,breakLine:false}})));
+    });
+    s.addTable(data, {x:area.x,y:area.y,w:area.w,colW:ws,fontFace:CFG.font,rowH:[].concat(headH?[headH]:[], page.map(x=>x.h)),margin:[0.04,0.1,0.04,0.1]});
+  });
+}
+
+function addScriptureSlides(pptx, blk, qNo){
+  const rows = blk.rows.map(r=>({num:r[0]||'', letter:r[1]||'', ref:r[2]||'', text:r[3]||''}));
+  const hasLetter = rows.some(r=>r.letter);
+  const firstNum = (rows.find(r=>r.num)||{}).num;
+  const title = '經文' + (firstNum ? ' · 第 '+firstNum+' 題' : '');
+  const head = hasLetter ? ['項','經節','經文內容'] : ['經節','經文內容'];
+  const data = rows.map(r=>hasLetter ? [r.letter, r.ref, r.text] : [r.ref, r.text]);
+  addTableSlides(pptx, title, head, data, hasLetter ? [0.7,2.0,9.3] : [2.0,10.0], {size:20, align: hasLetter?['center','left','left']:['left','left']});
+}
+
+function addQuestionSlides(pptx, blk){
+  const paras = [blk.text].concat(blk.subs).filter(Boolean);
+  addTextSlides(pptx, paras, '討論題', {size:26});
+}
+
+function addLessonSlides(pptx, lesson, o){
+  // 封面
+  const cover = pptx.addSlide();
+  cover.background = {color: THEME.teal};
+  cover.addShape(pptx.ShapeType.rect,{x:0.8,y:3.55,w:1.4,h:0.07,fill:{color:THEME.gold},line:{color:THEME.gold}});
+  cover.addText(lesson.label || '每日箴言', {x:0.8,y:1.7,w:W-1.6,h:0.9,fontFace:CFG.font,fontSize:34,color:THEME.gold,bold:true});
+  cover.addText(lesson.title || '', {x:0.8,y:2.5,w:W-1.6,h:1.0,fontFace:CFG.font,fontSize:44,color:THEME.cream,bold:true,fit:'shrink'});
+  cover.addText('小組查經', {x:0.8,y:3.8,w:W-1.6,h:0.6,fontFace:CFG.font,fontSize:22,color:THEME.cream});
+
+  let qSeen = false, introDone = false;
+  lesson.blocks.forEach(b=>{
+    if(b.notes && !o.notes) return;
+    if(b.type==='memory' && !o.memory) return;
+    if(b.type==='para' && !b.notes && !qSeen){
+      if(!o.intro) return;
+      addTextSlides(pptx, [b.text], '引言', {size:26}); return;
+    }
+    switch(b.type){
+      case 'para':
+        addTextSlides(pptx, [b.text], b.notes ? '釋經講義' : (/^請思想/.test(b.text) ? '請思想' : '內容'), b.notes ? notesOpt() : {size:24}); break;
+      case 'heading': {
+        const s = addBase(pptx, null, {bg:THEME.greenBg, bar:THEME.green});
+        s.addText('釋經講義（組長參考）', {x:0.8,y:2.5,w:W-1.6,h:0.8,fontFace:CFG.font,fontSize:40,bold:true,color:THEME.green});
+        s.addText(b.text, {x:0.8,y:3.4,w:W-1.6,h:0.8,fontFace:CFG.font,fontSize:26,color:THEME.ink});
+        break; }
+      case 'scripture': addScriptureSlides(pptx, b); break;
+      case 'question': qSeen = true; addQuestionSlides(pptx, b); break;
+      case 'growth': {
+        const head = b.head.length ? b.head : ['經文','要長進的地方','怎樣才可做到'];
+        if(b.notes){
+          addTableSlides(pptx, '釋經講義 · 長進的地方', head, b.rows, [2.4,4.2,5.4], Object.assign({size:15,headFill:THEME.green},notesOpt()));
+        } else {
+          addTableSlides(pptx, '討論表格', head, b.rows, [3,4.5,4.5], {size:20,minRow:1.0});
+        }
+        break; }
+      case 'memory': {
+        const rows = b.rows.map(r=>[r[0]||'', r[1]||'', r[2]||'']);
+        addTableSlides(pptx, '每日箴言（金句）', b.head.length?b.head:['日期','經節','金句內容'], rows, [1.4,2.3,8.3], {size:20,align:['center','left','left']});
+        break; }
+      case 'note':
+        addTextSlides(pptx, [b.text], '釋經講義', notesOpt()); break;
+      default:
+        if(b.rows){ addTableSlides(pptx, b.heading||'討論表格', b.head, b.rows, (b.rows[0]||[]).map(()=>1), {size:18}); }
+        else if(b.text) addTextSlides(pptx, [b.text], '內容', {size:24});
+    }
+  });
+}
+function notesOpt(){ return {size:20, base:{bg:THEME.greenBg, bar:THEME.green, titleColor:THEME.green, tag:'組長參考'}}; }
+
+function addBibleSlides(pptx, refs){
+  refs.forEach(ref=>{
+    const pt = 28, area = {x:0.8,y:1.35,w:W-1.6,h:H-1.9};
+    const perLine = cpl(area.w, pt), maxLines = Math.floor(area.h / lineH(pt));
+    const pages = []; let cur = [], used = 0;
+    ref.verses.forEach(v=>{
+      const need = Math.ceil((String(v.v).length + 1 + v.text.length) / perLine) + 0.35;
+      if(cur.length && used + need > maxLines){ pages.push(cur); cur=[]; used=0; }
+      cur.push(v); used += need;
+    });
+    if(cur.length) pages.push(cur);
+    pages.forEach((page,i)=>{
+      const s = pptx.addSlide();
+      s.background = {color: THEME.teal};
+      s.addShape(pptx.ShapeType.rect,{x:0,y:0,w:W,h:0.16,fill:{color:THEME.gold},line:{color:THEME.gold}});
+      s.addText(ref.label + (pages.length>1 ? '（'+(i+1)+'/'+pages.length+'）' : ''),
+        {x:0.8,y:0.3,w:W-1.6,h:0.8,fontFace:CFG.font,fontSize:30,bold:true,color:THEME.gold,valign:'middle',fit:'shrink'});
+      const runs = [];
+      let lastChap = null;
+      page.forEach(v=>{
+        const crossChap = ref.verses.some(x=>x.c !== ref.verses[0].c);
+        const num = (crossChap && v.c !== lastChap) ? v.c+':'+v.v : String(v.v);
+        lastChap = v.c;
+        runs.push({text:num+' ', options:{color:THEME.gold, fontSize:pt-8, bold:true}});
+        runs.push({text:v.text, options:{color:THEME.cream, fontSize:pt, breakLine:true, paraSpaceAfter:8}});
+      });
+      s.addText(runs, {x:area.x,y:area.y,w:area.w,h:area.h,fontFace:CFG.font,valign:'top',lineSpacingMultiple:1.15});
+    });
+  });
+}
+
+function buildPptx(lesson, refs, o){
+  const pptx = new PptxGenJS();
+  pptx.layout = 'LAYOUT_WIDE';
+  pptx.title = (lesson.label||'每日箴言') + ' ' + (lesson.title||'');
+  addLessonSlides(pptx, lesson, o);
+  addBibleSlides(pptx, refs);
+  return pptx;
+}
+
+/* ====================== UI ====================== */
+if(typeof document !== 'undefined' && document.getElementById('go')){
+  const $ = id => document.getElementById(id);
+  const state = { bible:null, lessons:{}, lessonNo:1 };
+
+  // 課數選單
+  const sel = $('lesson');
+  for(let i=1;i<=CFG.lessonCount;i++) sel.add(new Option('每日箴言 '+i, i));
+
+  async function fetchText(url){
+    const r = await fetch(url);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return await r.text();
+  }
+  async function loadLesson(n){
+    if(state.lessons[n]) return state.lessons[n];
+    const html = await fetchText(CFG.lessonBase + CFG.lessonFile(n));
+    return state.lessons[n] = parseLesson(html);
+  }
+  async function onLessonChange(){
+    const n = +sel.value; state.lessonNo = n;
+    $('lessonStatus').className = 'status'; $('lessonStatus').textContent = '載入中…';
+    try{
+      const l = await loadLesson(n);
+      $('lessonStatus').className = 'status ok';
+      $('lessonStatus').textContent = '已載入：' + (l.title || ('第 '+n+' 課'));
+    }catch(e){
+      $('lessonStatus').className = 'status err';
+      $('lessonStatus').textContent = '載入失敗：' + e.message;
+    }
+    refreshGo();
+  }
+  function refreshGo(){ $('go').disabled = !(state.bible && state.lessons[state.lessonNo]); }
+
+  function renderRefs(){
+    $('chips').innerHTML = ''; $('warns').innerHTML = '';
+    if(!state.bible) return null;
+    const {results, warnings} = parseRefs($('refs').value, state.bible);
+    results.forEach(r=>{
+      const c = document.createElement('span'); c.className = 'chip';
+      c.textContent = r.label + '（' + r.verses.length + ' 節）';
+      $('chips').appendChild(c);
+    });
+    warnings.forEach(w=>{ const li = document.createElement('li'); li.textContent = w; $('warns').appendChild(li); });
+    return results;
+  }
+
+  sel.addEventListener('change', onLessonChange);
+  $('refs').addEventListener('input', renderRefs);
+  document.querySelectorAll('[data-ex]').forEach(b=>b.addEventListener('click',()=>{ $('refs').value = b.dataset.ex; renderRefs(); }));
+
+  $('go').addEventListener('click', async ()=>{
+    const st = $('goStatus'); st.className='status'; st.textContent='生成中…';
+    try{
+      const lesson = await loadLesson(state.lessonNo);
+      const refs = renderRefs() || [];
+      const pptx = buildPptx(lesson, refs, {intro:$('optIntro').checked, memory:$('optMemory').checked, notes:$('optNotes').checked});
+      await pptx.writeFile({fileName: '每日箴言' + state.lessonNo + '.pptx'});
+      st.className='status ok'; st.textContent='完成，已開始下載。';
+    }catch(e){
+      console.error(e); st.className='status err'; st.textContent='生成失敗：' + e.message;
+    }
+  });
+
+  (async ()=>{
+    try{
+      state.bible = parseBible(await fetchText(CFG.bibleUrl));
+      $('bibleStatus').className='status ok'; $('bibleStatus').textContent='聖經資料已載入。';
+      renderRefs();
+    }catch(e){
+      $('bibleStatus').className='status err'; $('bibleStatus').textContent='聖經資料載入失敗：' + e.message;
+    }
+    refreshGo();
+  })();
+  onLessonChange();
+}
+</script>
+</body>
+</html>
