@@ -3,55 +3,85 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>每日箴言 查經 PPT 產生器</title>
+<title>查經 PPT / PDF 助手</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
   :root{
-    --bg:#fcf8eb; --card:#ffffff; --ink:#2b2418; --muted:#7a6e58; --accent:#8a5a2b; --accent-2:#24424a;
-    --line:#e6dcc3; --ok:#2e7d4f; --warn:#b3261e;
+    --bg:#f3faf8; --card:#ffffff; --ink:#22343a; --muted:#6b8a86; --accent:#2a9d8f; --deep:#1f6f78;
+    --soft:#e8f5f2; --line:#cfe6e0; --sky:#eaf5fb; --warn:#c0392b; --ok:#1f8a5b;
   }
   @media (prefers-color-scheme: dark){
-    :root{ --bg:#1c1a15; --card:#26231c; --ink:#f3ecd9; --muted:#b5a98e; --accent:#e0a867; --accent-2:#7fb2bd; --line:#3b362a; --ok:#6fcf97; --warn:#ff8a80; }
+    :root{ --bg:#10201e; --card:#172b29; --ink:#e6f3f0; --muted:#93b5af; --accent:#4cc3b3; --deep:#7fd6cc;
+           --soft:#1d3532; --line:#2b4743; --sky:#16303a; --warn:#ff8a80; --ok:#6fcf97; }
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;line-height:1.6}
-  .wrap{max-width:760px;margin:0 auto;padding:24px 16px 64px}
-  h1{font-size:1.5rem;margin:0 0 4px}
-  .sub{color:var(--muted);margin:0 0 20px;font-size:.95rem}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
-  .step{font-weight:700;color:var(--accent);margin-bottom:8px}
+  header{background:linear-gradient(135deg,#2a9d8f,#3ba5c9);color:#fff;padding:22px 16px 26px}
+  header .in{max-width:860px;margin:0 auto}
+  header h1{margin:0;font-size:1.55rem;letter-spacing:.02em}
+  header p{margin:4px 0 0;opacity:.92;font-size:.95rem}
+  .wrap{max-width:860px;margin:-14px auto 0;padding:0 16px 64px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(42,157,143,.07)}
+  .step{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--deep);margin-bottom:10px;font-size:1.05rem}
+  .step i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.9rem}
   select,textarea,button{font:inherit;color:inherit}
-  select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-  textarea{min-height:96px;resize:vertical}
+  select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+  textarea{min-height:92px;resize:vertical}
   .hint{color:var(--muted);font-size:.85rem;margin-top:6px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:640px){.row{grid-template-columns:1fr}}
   .opts label{display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointer}
-  .opts input{margin-top:6px}
-  button.primary{width:100%;padding:14px;border:0;border-radius:12px;background:var(--accent-2);color:#fff;font-weight:700;font-size:1.05rem;cursor:pointer}
-  button.primary:disabled{opacity:.5;cursor:not-allowed}
+  .opts input{margin-top:7px}
+  .btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:4px}
+  @media (max-width:640px){.btns{grid-template-columns:1fr}}
+  button.b{padding:14px;border:0;border-radius:14px;font-weight:700;font-size:1.02rem;cursor:pointer}
+  button.b.pp{background:var(--accent);color:#fff}
+  button.b.pdf{background:#3ba5c9;color:#fff}
+  button.b.pv{background:var(--soft);color:var(--deep);border:1px solid var(--line)}
+  button.b:disabled{opacity:.45;cursor:not-allowed}
   .status{font-size:.9rem;margin-top:8px;color:var(--muted)}
   .status.ok{color:var(--ok)} .status.err{color:var(--warn)}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-  .chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.9rem}
-  .chip.bad{border-color:var(--warn);color:var(--warn)}
+  .chip{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.9rem;color:var(--deep)}
   .warns{margin:8px 0 0;padding-left:18px;color:var(--warn);font-size:.9rem}
   .examples button{background:none;border:1px dashed var(--line);border-radius:8px;padding:2px 8px;margin:4px 6px 0 0;cursor:pointer;font-size:.85rem;color:var(--muted)}
+  .bar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:10px;display:none}
+  .bar>div{height:100%;width:0;background:var(--accent);transition:width .2s}
+  #preview{display:grid;grid-template-columns:repeat(auto-fill,320px);gap:12px;justify-content:center;margin-top:12px}
+  .thumb{width:320px;height:180px;position:relative;overflow:hidden;border-radius:10px;border:1px solid var(--line);cursor:zoom-in}
+  .thumb .sl{transform:scale(.25);transform-origin:0 0}
+  .thumb em{position:absolute;right:6px;bottom:4px;font-style:normal;font-size:11px;background:rgba(0,0,0,.45);color:#fff;border-radius:6px;padding:0 6px}
+  #overlay{position:fixed;inset:0;background:rgba(10,25,25,.78);display:none;align-items:center;justify-content:center;z-index:50;cursor:zoom-out}
+  #overlay .box{position:relative;transform-origin:center center}
+
+  /* ===== 投影片（1280×720，供預覽及 PDF 使用） ===== */
+  .sl{position:relative;width:1280px;height:720px;overflow:hidden;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;line-height:1.38}
+  .sl .ab{position:absolute}
+  .sl .tc{display:table}
+  .sl .tc>div{display:table-cell}
+  .sl table.t{border-collapse:collapse;table-layout:fixed;position:absolute}
+  .sl table.t td,.sl table.t th{padding:4px 10px;white-space:pre-wrap;word-break:break-all}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>每日箴言 查經 PPT 產生器</h1>
-  <p class="sub">揀一課每日箴言，輸入要讀的經文，一鍵生成 PowerPoint。</p>
+<header><div class="in">
+  <h1>查經 PPT / PDF 助手</h1>
+  <p>揀課數、輸入經文，一鍵生成清新風格嘅 PowerPoint 或 PDF（純文字，無圖片）</p>
+</div></header>
 
+<div class="wrap">
   <div class="card">
-    <div class="step">① 揀選課數</div>
+    <div class="step"><i>1</i>揀選每日箴言課數</div>
     <select id="lesson"></select>
     <div class="status" id="lessonStatus"></div>
   </div>
 
   <div class="card">
-    <div class="step">② 輸入聖經經文（可留空）</div>
+    <div class="step"><i>2</i>輸入聖經經文（可留空）</div>
     <textarea id="refs" placeholder="例如：哥林多前書3:4-5,7,約翰福音1:1-10"></textarea>
-    <div class="hint">格式：書卷名 章:節。同一章多節用逗號，例如 3:4-5,7；多段經文直接接上書卷名，例如 …,約翰福音1:1-10。也可以用簡稱（林前、約、太…），或只寫章數（詩篇23）。</div>
+    <div class="hint">同一章多節用逗號，例如 3:4-5,7；多段經文直接接上書卷名，例如 …,約翰福音1:1-10。可用簡稱（林前、約、太…），或只寫章數（詩篇23）。</div>
     <div class="examples">
       <button type="button" data-ex="哥林多前書3:4-5,7,約翰福音1:1-10">範例一</button>
       <button type="button" data-ex="羅馬書8:28-39">範例二</button>
@@ -62,16 +92,38 @@
     <div class="status" id="bibleStatus">聖經資料載入中…</div>
   </div>
 
-  <div class="card opts">
-    <div class="step">③ 內容選項</div>
-    <label><input type="checkbox" id="optIntro" checked> <span>包括引言</span></label>
-    <label><input type="checkbox" id="optMemory" checked> <span>包括每日箴言（金句）</span></label>
-    <label><input type="checkbox" id="optNotes"> <span>包括釋經講義（組長參考，答案會出現在投影片，預設不勾選）</span></label>
+  <div class="card">
+    <div class="step"><i>3</i>內容與字體</div>
+    <div class="row">
+      <div class="opts">
+        <label><input type="checkbox" id="optIntro" checked> <span>包括引言</span></label>
+        <label><input type="checkbox" id="optMemory" checked> <span>包括每日箴言（金句）</span></label>
+        <label><input type="checkbox" id="optNotes"> <span>包括釋經講義（組長參考，答案會出現在投影片，預設不勾選）</span></label>
+      </div>
+      <div>
+        <label for="optSize" style="font-weight:700;color:var(--deep)">字體大小</label>
+        <select id="optSize">
+          <option value="1">標準</option>
+          <option value="1.15" selected>大（建議）</option>
+          <option value="1.3">特大（長者適用）</option>
+        </select>
+      </div>
+    </div>
   </div>
 
-  <button class="primary" id="go" disabled>生成 PowerPoint</button>
-  <div class="status" id="goStatus"></div>
+  <div class="card">
+    <div class="step"><i>4</i>生成</div>
+    <div class="btns">
+      <button class="b pv" id="btnPv" disabled>預覽投影片</button>
+      <button class="b pp" id="btnPpt" disabled>下載 PowerPoint</button>
+      <button class="b pdf" id="btnPdf" disabled>下載 PDF</button>
+    </div>
+    <div class="bar" id="bar"><div></div></div>
+    <div class="status" id="goStatus"></div>
+    <div id="preview"></div>
+  </div>
 </div>
+<div id="overlay"><div class="box" id="ovBox"></div></div>
 
 <script>
 'use strict';
@@ -116,8 +168,7 @@ const BOOK_ALIASES = {
   '約翰一書':['約一','約壹','約翰壹書'],'約翰二書':['約二','約貳','約翰貳書'],
   '約翰三書':['約三','約參','約翰參書'],'猶大書':['猶'],'啟示錄':['啟','啓示錄','啓','啟示']
 };
-/* 常見別名（其他譯名） */
-const EXTRA_ALIASES = {'哥林多前書':['林哥多前書'],'哥林多後書':['林哥多後書'],'列王紀上':[],'撒母耳記上':['撒母耳上'],'撒母耳記下':['撒母耳下']};
+const EXTRA_ALIASES = {'哥林多前書':['林哥多前書'],'哥林多後書':['林哥多後書'],'撒母耳記上':['撒母耳上'],'撒母耳記下':['撒母耳下']};
 
 const NAME_TO_BOOK = {};
 Object.keys(BOOK_ALIASES).forEach(b=>{
@@ -129,19 +180,15 @@ const BOOK_RE = new RegExp(
   Object.keys(NAME_TO_BOOK).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'), 'g'
 );
 
-/* 將輸入轉成 [{book, chapter, from, to, whole?, display}] */
 function parseRefs(input, bible){
-  const warnings = [];
-  const results = [];   // { book, label, verses:[{c,v,text}] }
+  const warnings = [], results = [];
   if(!input.trim()) return {results, warnings};
-
   let s = input
     .replace(/[：﹕]/g, ':').replace(/[－—–~～至到]/g, '-')
     .replace(/[，、；;。]/g, ',').replace(/\u3000/g, ' ')
     .replace(/(\d+)\s*章\s*(\d+)\s*節?/g, '$1:$2')
     .replace(/(\d+)\s*[章節]/g, '$1')
     .replace(/第/g, '');
-  // 全形數字轉半形
   s = s.replace(/[０-９]/g, d=>String.fromCharCode(d.charCodeAt(0)-0xFEE0));
 
   const marks = [];
@@ -158,13 +205,13 @@ function parseRefs(input, bible){
     if(!bookData){ warnings.push('聖經資料中找不到「'+book+'」。'); return; }
     const tokens = rest.split(/[,\s]+/).filter(Boolean);
     if(!tokens.length){ warnings.push('「'+mk.name+'」後面沒有章節。'); return; }
-
     let curChap = null;
-    const items = [];   // {c, v}
-    const addRange = (c, a, b, label)=>{
+    const items = [];
+    const maxOf = c => Math.max.apply(null, Object.keys(bookData[c]).map(Number));
+    const addRange = (c, a, b)=>{
       const ch = bookData[c];
       if(!ch){ warnings.push(book+' 沒有第 '+c+' 章。'); return; }
-      const maxV = Math.max.apply(null, Object.keys(ch).map(Number));
+      const maxV = maxOf(c);
       if(a == null){ a = 1; b = maxV; }
       if(b == null) b = a;
       if(a > b){ const t=a; a=b; b=t; }
@@ -174,29 +221,25 @@ function parseRefs(input, bible){
     };
     tokens.forEach(tk=>{
       let t;
-      if((t = tk.match(/^(\d+):(\d+)-(\d+):(\d+)$/))){          // 3:16-4:2
+      if((t = tk.match(/^(\d+):(\d+)-(\d+):(\d+)$/))){
         const c1=+t[1], v1=+t[2], c2=+t[3], v2=+t[4];
         for(let c=c1;c<=c2;c++){
-          const ch = bookData[c]; if(!ch){ warnings.push(book+' 沒有第 '+c+' 章。'); continue; }
-          const maxV = Math.max.apply(null, Object.keys(ch).map(Number));
-          addRange(c, c===c1?v1:1, c===c2?v2:maxV);
+          if(!bookData[c]){ warnings.push(book+' 沒有第 '+c+' 章。'); continue; }
+          addRange(c, c===c1?v1:1, c===c2?v2:maxOf(c));
         }
         curChap = c2;
-      } else if((t = tk.match(/^(\d+):(\d+)(?:-(\d+))?$/))){    // 3:4 / 3:4-5
+      } else if((t = tk.match(/^(\d+):(\d+)(?:-(\d+))?$/))){
         curChap = +t[1]; addRange(curChap, +t[2], t[3]?+t[3]:null);
-      } else if((t = tk.match(/^(\d+):$/))){                     // 3:
+      } else if((t = tk.match(/^(\d+):$/))){
         curChap = +t[1]; addRange(curChap, null, null);
       } else if((t = tk.match(/^(\d+)(?:-(\d+))?$/))){
-        if(curChap == null){                                     // 只有章數
+        if(curChap == null){
           const c1 = +t[1], c2 = t[2]?+t[2]:c1;
           for(let c=Math.min(c1,c2); c<=Math.max(c1,c2); c++) addRange(c, null, null);
-          curChap = null;
-        } else addRange(curChap, +t[1], t[2]?+t[2]:null);        // 7 / 7-9
+        } else addRange(curChap, +t[1], t[2]?+t[2]:null);
       } else warnings.push('無法理解「'+tk+'」（'+mk.name+'）。');
     });
     if(!items.length) return;
-
-    // 去重、排序（維持輸入順序、同章內不重複）
     const seen = new Set(), uniq = [];
     items.forEach(x=>{ const k=x.c+':'+x.v; if(!seen.has(k)){ seen.add(k); uniq.push(x); } });
     results.push({book, label: buildLabel(book, uniq, bookData), verses: uniq});
@@ -204,7 +247,6 @@ function parseRefs(input, bible){
   return {results, warnings};
 }
 
-/* 產生標題文字，如「哥林多前書 3:4-5, 7」 */
 function buildLabel(book, verses, bookData){
   const byChap = [];
   verses.forEach(x=>{
@@ -240,21 +282,17 @@ function parseLesson(html){
   const roots = Array.from(doc.querySelectorAll('.page-content'));
   const lesson = { label:'每日箴言', title:'', blocks:[] };
   let notes = false, pendingHeading = '';
-
   const push = b => { b.notes = notes; lesson.blocks.push(b); };
-
   function tableRows(tbl){
     const head = Array.from(tbl.querySelectorAll('thead th')).map(th=>cleanText(th));
     const rows = Array.from(tbl.querySelectorAll('tbody tr')).map(tr=>Array.from(tr.children).map(td=>cleanText(td)));
     return {head, rows};
   }
-
   function handle(el){
-    const tag = el.tagName;
-    if(['SCRIPT','STYLE','FOOTER'].includes(tag) || el.classList.contains('page-footer')) return;
-    const cls = el.classList;
+    const tag = el.tagName, cls = el.classList;
+    if(['SCRIPT','STYLE','FOOTER'].includes(tag) || cls.contains('page-footer')) return;
     if(cls.contains('lesson-header')){
-      const l = el.querySelector('.book-label'); const t = el.querySelector('.lesson-title');
+      const l = el.querySelector('.book-label'), t = el.querySelector('.lesson-title');
       if(l) lesson.label = cleanText(l);
       if(t) lesson.title = cleanText(t);
       return;
@@ -288,33 +326,22 @@ function parseLesson(html){
   return lesson;
 }
 
-/* ====================== PPT 生成 ====================== */
+/* ====================== 主題（清新、純色、無圖片） ====================== */
 const W = 13.333, H = 7.5;
-const THEME = {
-  cream:'FCF8EB', ink:'2B2418', brown:'8A5A2B', teal:'24424A', gold:'E8B04A',
-  rowAlt:'F4ECD6', line:'D9CBA3', green:'3F6B4F', greenBg:'EEF4EC', white:'FFFFFF'
+const T = {
+  main:  {bg:'F3FAF8', accent:'2A9D8F', title:'1F6F78', text:'22343A', head:'2A9D8F', alt:'E8F5F2', line:'CFE6E0', card:'FFFFFF', muted:'7A9A95'},
+  notes: {bg:'FFF9EA', accent:'E0A526', title:'8A5F00', text:'3A2F14', head:'C98A00', alt:'FFF1CC', line:'F0DDA8', card:'FFFFFF', muted:'A08A52', tag:'組長參考', tagBg:'FFE9A8'},
+  bible: {bg:'EAF5FB', accent:'3BA5C9', title:'1B5E7A', text:'1E2F3A', head:'3BA5C9', alt:'DDEEF7', line:'BFDDEC', card:'FFFFFF', muted:'6F94A6', num:'E07A5F'}
 };
+const AREA  = {x:0.6,  y:1.3,  w:12.13, h:5.6};   // 內容區
+const INNER = {x:0.95, y:1.55, w:11.43, h:5.1};   // 卡片內文字區
 
+/* ====================== 版面估算與分頁 ====================== */
 const cpl = (widthIn, pt) => Math.max(4, Math.floor(widthIn / (pt/72 * 1.02)));
 const lineH = pt => pt/72 * 1.45;
 function linesFor(text, charsPerLine){
   return String(text).split('\n').reduce((n,l)=>n + Math.max(1, Math.ceil(l.length / charsPerLine)), 0);
 }
-
-function addBase(pptx, title, opts){
-  opts = opts || {};
-  const s = pptx.addSlide();
-  s.background = { color: opts.bg || THEME.cream };
-  s.addShape(pptx.ShapeType.rect, {x:0,y:0,w:W,h:0.16,fill:{color: opts.bar || THEME.brown}, line:{color: opts.bar || THEME.brown}});
-  if(title){
-    s.addText(title, {x:0.6,y:0.3,w:W-1.2,h:0.8,fontFace:CFG.font,fontSize:opts.titleSize||28,bold:true,color:opts.titleColor||THEME.brown,valign:'middle',fit:'shrink'});
-  }
-  if(opts.tag){
-    s.addText(opts.tag, {x:W-3.6,y:0.3,w:3.0,h:0.4,fontFace:CFG.font,fontSize:14,color:opts.tagColor||THEME.green,bold:true,align:'right'});
-  }
-  return s;
-}
-
 function paginateParas(paras, cplv, maxLines){
   const pages = []; let cur = [], used = 0;
   const flush = ()=>{ if(cur.length){ pages.push(cur); cur=[]; used=0; } };
@@ -322,8 +349,8 @@ function paginateParas(paras, cplv, maxLines){
     let text = p;
     while(text){
       const need = linesFor(text, cplv) + 0.4;
-      if(used + need <= maxLines || !cur.length && need <= maxLines){ cur.push(text); used += need; text=''; }
-      else if(!cur.length){                         // 單段太長 → 切開
+      if(used + need <= maxLines || (!cur.length && need <= maxLines)){ cur.push(text); used += need; text=''; }
+      else if(!cur.length){
         const take = Math.floor(maxLines * cplv * 0.9);
         cur.push(text.slice(0,take)); used = maxLines; text = text.slice(take); flush();
       } else flush();
@@ -333,154 +360,251 @@ function paginateParas(paras, cplv, maxLines){
   return pages;
 }
 
-function addTextSlides(pptx, paras, title, opt){
-  opt = opt || {};
-  const pt = opt.size || 24;
-  const area = {x:0.7,y:1.3,w:W-1.4,h:H-1.9};
-  const pages = paginateParas(paras, cpl(area.w, pt), Math.floor(area.h / lineH(pt)));
-  pages.forEach((page,i)=>{
-    const s = addBase(pptx, title + (pages.length>1 ? '（'+(i+1)+'/'+pages.length+'）' : ''), opt.base);
-    s.addText(page.map(t=>({text:t, options:{breakLine:true, paraSpaceAfter:10}})),
-      {x:area.x,y:area.y,w:area.w,h:area.h,fontFace:CFG.font,fontSize:pt,color:THEME.ink,valign:'top',lineSpacingMultiple:1.15});
-  });
-}
+/* ====================== 建立投影片資料（PPTX 與 PDF 共用） ====================== */
+function buildDeck(lesson, refs, o){
+  const sc = o.scale || 1, S = pt => Math.round(pt*sc);
+  const deck = [];
+  const meta = {footer: (lesson.label||'每日箴言') + (lesson.title ? ' · ' + lesson.title : ''), title: ((lesson.label||'每日箴言')+' '+(lesson.title||'')).trim()};
 
-/* 通用表格分頁。cols:[{w, align}]，rows: string[][] */
-function addTableSlides(pptx, title, head, rows, colW, opt){
-  opt = opt || {};
-  const pt = opt.size || 18, area = {x:0.5,y:1.25,w:W-1.0,h:H-1.75};
-  const totalW = colW.reduce((a,b)=>a+b,0), ws = colW.map(w=>w/totalW*area.w);
-  const rowH = r => Math.max(opt.minRow||0.5, Math.max.apply(null, r.map((c,i)=>linesFor(c, cpl(ws[i]-0.2, pt)))) * lineH(pt) + 0.18);
-  const headH = head && head.length ? 0.5 : 0;
-  const pages = []; let cur = [], used = headH;
-  rows.forEach(r=>{
-    const h = rowH(r);
-    if(cur.length && used + h > area.h){ pages.push(cur); cur=[]; used=headH; }
-    cur.push({r,h}); used += h;
-  });
-  if(cur.length) pages.push(cur);
-  pages.forEach((page,pi)=>{
-    const s = addBase(pptx, title + (pages.length>1 ? '（'+(pi+1)+'/'+pages.length+'）' : ''), opt.base);
-    const border = {type:'solid', color:THEME.line, pt:0.75};
-    const data = [];
-    if(headH) data.push(head.map(h=>({text:h, options:{bold:true,color:THEME.white,fill:{color:opt.headFill||THEME.brown},fontSize:pt-2,align:'center',valign:'middle',border}})));
-    page.forEach((x,ri)=>{
-      data.push(x.r.map((c,ci)=>({text:c, options:{fontSize:pt,color:THEME.ink,fill:{color: ri%2 ? THEME.rowAlt : THEME.white},align:(opt.align&&opt.align[ci])||'left',valign:'middle',border,breakLine:false}})));
-    });
-    s.addTable(data, {x:area.x,y:area.y,w:area.w,colW:ws,fontFace:CFG.font,rowH:[].concat(headH?[headH]:[], page.map(x=>x.h)),margin:[0.04,0.1,0.04,0.1]});
-  });
-}
+  deck.push({kind:'cover', label: lesson.label || '每日箴言', title: lesson.title || '', sub:'小組查經', theme:'main'});
 
-function addScriptureSlides(pptx, blk, qNo){
-  const rows = blk.rows.map(r=>({num:r[0]||'', letter:r[1]||'', ref:r[2]||'', text:r[3]||''}));
-  const hasLetter = rows.some(r=>r.letter);
-  const firstNum = (rows.find(r=>r.num)||{}).num;
-  const title = '經文' + (firstNum ? ' · 第 '+firstNum+' 題' : '');
-  const head = hasLetter ? ['項','經節','經文內容'] : ['經節','經文內容'];
-  const data = rows.map(r=>hasLetter ? [r.letter, r.ref, r.text] : [r.ref, r.text]);
-  addTableSlides(pptx, title, head, data, hasLetter ? [0.7,2.0,9.3] : [2.0,10.0], {size:20, align: hasLetter?['center','left','left']:['left','left']});
-}
-
-function addQuestionSlides(pptx, blk){
-  const paras = [blk.text].concat(blk.subs).filter(Boolean);
-  addTextSlides(pptx, paras, '討論題', {size:26});
-}
-
-function addLessonSlides(pptx, lesson, o){
-  // 封面
-  const cover = pptx.addSlide();
-  cover.background = {color: THEME.teal};
-  cover.addShape(pptx.ShapeType.rect,{x:0.8,y:3.55,w:1.4,h:0.07,fill:{color:THEME.gold},line:{color:THEME.gold}});
-  cover.addText(lesson.label || '每日箴言', {x:0.8,y:1.7,w:W-1.6,h:0.9,fontFace:CFG.font,fontSize:34,color:THEME.gold,bold:true});
-  cover.addText(lesson.title || '', {x:0.8,y:2.5,w:W-1.6,h:1.0,fontFace:CFG.font,fontSize:44,color:THEME.cream,bold:true,fit:'shrink'});
-  cover.addText('小組查經', {x:0.8,y:3.8,w:W-1.6,h:0.6,fontFace:CFG.font,fontSize:22,color:THEME.cream});
-
-  let qSeen = false, introDone = false;
-  lesson.blocks.forEach(b=>{
-    if(b.notes && !o.notes) return;
-    if(b.type==='memory' && !o.memory) return;
-    if(b.type==='para' && !b.notes && !qSeen){
-      if(!o.intro) return;
-      addTextSlides(pptx, [b.text], '引言', {size:26}); return;
-    }
-    switch(b.type){
-      case 'para':
-        addTextSlides(pptx, [b.text], b.notes ? '釋經講義' : (/^請思想/.test(b.text) ? '請思想' : '內容'), b.notes ? notesOpt() : {size:24}); break;
-      case 'heading': {
-        const s = addBase(pptx, null, {bg:THEME.greenBg, bar:THEME.green});
-        s.addText('釋經講義（組長參考）', {x:0.8,y:2.5,w:W-1.6,h:0.8,fontFace:CFG.font,fontSize:40,bold:true,color:THEME.green});
-        s.addText(b.text, {x:0.8,y:3.4,w:W-1.6,h:0.8,fontFace:CFG.font,fontSize:26,color:THEME.ink});
-        break; }
-      case 'scripture': addScriptureSlides(pptx, b); break;
-      case 'question': qSeen = true; addQuestionSlides(pptx, b); break;
-      case 'growth': {
-        const head = b.head.length ? b.head : ['經文','要長進的地方','怎樣才可做到'];
-        if(b.notes){
-          addTableSlides(pptx, '釋經講義 · 長進的地方', head, b.rows, [2.4,4.2,5.4], Object.assign({size:15,headFill:THEME.green},notesOpt()));
-        } else {
-          addTableSlides(pptx, '討論表格', head, b.rows, [3,4.5,4.5], {size:20,minRow:1.0});
-        }
-        break; }
-      case 'memory': {
-        const rows = b.rows.map(r=>[r[0]||'', r[1]||'', r[2]||'']);
-        addTableSlides(pptx, '每日箴言（金句）', b.head.length?b.head:['日期','經節','金句內容'], rows, [1.4,2.3,8.3], {size:20,align:['center','left','left']});
-        break; }
-      case 'note':
-        addTextSlides(pptx, [b.text], '釋經講義', notesOpt()); break;
-      default:
-        if(b.rows){ addTableSlides(pptx, b.heading||'討論表格', b.head, b.rows, (b.rows[0]||[]).map(()=>1), {size:18}); }
-        else if(b.text) addTextSlides(pptx, [b.text], '內容', {size:24});
-    }
-  });
-}
-function notesOpt(){ return {size:20, base:{bg:THEME.greenBg, bar:THEME.green, titleColor:THEME.green, tag:'組長參考'}}; }
-
-function addBibleSlides(pptx, refs){
-  refs.forEach(ref=>{
-    const pt = 28, area = {x:0.8,y:1.35,w:W-1.6,h:H-1.9};
-    const perLine = cpl(area.w, pt), maxLines = Math.floor(area.h / lineH(pt));
-    const pages = []; let cur = [], used = 0;
-    ref.verses.forEach(v=>{
-      const need = Math.ceil((String(v.v).length + 1 + v.text.length) / perLine) + 0.35;
-      if(cur.length && used + need > maxLines){ pages.push(cur); cur=[]; used=0; }
-      cur.push(v); used += need;
+  function textSlides(paras, title, pt, theme){
+    pt = S(pt);
+    const pages = paginateParas(paras, cpl(INNER.w, pt), Math.floor(INNER.h / lineH(pt)));
+    pages.forEach((pg,i)=>deck.push({kind:'text', title: title + (pages.length>1 ? '（'+(i+1)+'/'+pages.length+'）' : ''), paras:pg, size:pt, theme}));
+  }
+  function tableSlides(title, head, rows, colW, opt){
+    opt = opt || {};
+    const pt = S(opt.size || 18), theme = opt.theme || 'main';
+    const tw = colW.reduce((a,b)=>a+b,0), ws = colW.map(w=>w/tw*AREA.w);
+    const rowH = r => Math.max(opt.minRow||0.5, Math.max.apply(null, r.map((c,i)=>linesFor(c, cpl(ws[i]-0.2, pt)))) * lineH(pt) + 0.18);
+    const headH = head && head.length ? 0.55 : 0;
+    const pages = []; let cur = [], used = headH;
+    rows.forEach(r=>{
+      const h = rowH(r);
+      if(cur.length && used + h > AREA.h){ pages.push(cur); cur = []; used = headH; }
+      cur.push({cells:r, h}); used += h;
     });
     if(cur.length) pages.push(cur);
-    pages.forEach((page,i)=>{
-      const s = pptx.addSlide();
-      s.background = {color: THEME.teal};
-      s.addShape(pptx.ShapeType.rect,{x:0,y:0,w:W,h:0.16,fill:{color:THEME.gold},line:{color:THEME.gold}});
-      s.addText(ref.label + (pages.length>1 ? '（'+(i+1)+'/'+pages.length+'）' : ''),
-        {x:0.8,y:0.3,w:W-1.6,h:0.8,fontFace:CFG.font,fontSize:30,bold:true,color:THEME.gold,valign:'middle',fit:'shrink'});
-      const runs = [];
-      let lastChap = null;
-      page.forEach(v=>{
-        const crossChap = ref.verses.some(x=>x.c !== ref.verses[0].c);
-        const num = (crossChap && v.c !== lastChap) ? v.c+':'+v.v : String(v.v);
-        lastChap = v.c;
-        runs.push({text:num+' ', options:{color:THEME.gold, fontSize:pt-8, bold:true}});
-        runs.push({text:v.text, options:{color:THEME.cream, fontSize:pt, breakLine:true, paraSpaceAfter:8}});
-      });
-      s.addText(runs, {x:area.x,y:area.y,w:area.w,h:area.h,fontFace:CFG.font,valign:'top',lineSpacingMultiple:1.15});
-    });
+    pages.forEach((pg,i)=>deck.push({kind:'table', title: title + (pages.length>1 ? '（'+(i+1)+'/'+pages.length+'）' : ''),
+      head: headH ? head : null, headH, rows: pg, colW: ws, size: pt, align: opt.align || [], theme}));
+  }
+  function scriptureSlides(blk){
+    const rows = blk.rows.map(r=>({num:r[0]||'', letter:r[1]||'', ref:r[2]||'', text:r[3]||''}));
+    const hasLetter = rows.some(r=>r.letter);
+    const firstNum = (rows.find(r=>r.num)||{}).num;
+    const title = '經文' + (firstNum ? ' · 第 '+firstNum+' 題' : '');
+    tableSlides(title, hasLetter ? ['項','經節','經文內容'] : ['經節','經文內容'],
+      rows.map(r=>hasLetter ? [r.letter, r.ref, r.text] : [r.ref, r.text]),
+      hasLetter ? [0.7,2.6,8.7] : [2.6,9.4],
+      {size:20, align: hasLetter ? ['center','left','left'] : ['left','left']});
+  }
+  const notesTheme = 'notes';
+
+  let qSeen = false;
+  lesson.blocks.forEach(b=>{
+    if(b.notes && !o.notes) return;
+    if(b.type === 'memory' && !o.memory) return;
+    if(b.type === 'para' && !b.notes && !qSeen && !o.intro) return;
+    switch(b.type){
+      case 'para':
+        if(b.notes) textSlides([b.text], '釋經講義', 20, notesTheme);
+        else textSlides([b.text], qSeen ? (/^請思想/.test(b.text) ? '請思想' : '內容') : '引言', 26, 'main');
+        break;
+      case 'heading':
+        deck.push({kind:'section', title:'釋經講義', sub:'（組長參考）　' + b.text, theme:notesTheme}); break;
+      case 'scripture': scriptureSlides(b); break;
+      case 'question':
+        qSeen = true;
+        textSlides([b.text].concat(b.subs).filter(Boolean), '討論題', 26, 'main'); break;
+      case 'growth':
+        if(b.notes) tableSlides('釋經講義 · 長進的地方', b.head.length ? b.head : ['經文','要長進的地方','怎樣才可做到'], b.rows, [2.4,4.2,5.4], {size:15, theme:notesTheme});
+        else tableSlides('討論表格', b.head.length ? b.head : ['經文','要長進的地方','怎樣才可做到'], b.rows, [3,4.5,4.5], {size:20, minRow:1.0});
+        break;
+      case 'memory':
+        tableSlides('每日箴言（金句）', b.head.length ? b.head : ['日期','經節','金句內容'],
+          b.rows.map(r=>[r[0]||'', r[1]||'', r[2]||'']), [1.4,2.3,8.3], {size:20, align:['center','left','left']}); break;
+      case 'note': textSlides([b.text], '釋經講義', 20, notesTheme); break;
+      default:
+        if(b.rows) tableSlides(b.heading || '討論表格', b.head, b.rows, (b.rows[0]||[]).map(()=>1), {size:18, theme: b.notes ? notesTheme : 'main'});
+        else if(b.text) textSlides([b.text], '內容', 24, b.notes ? notesTheme : 'main');
+    }
   });
+
+  // 聖經經文
+  refs.forEach(ref=>{
+    const pt = S(28), perLine = cpl(INNER.w, pt), maxLines = Math.floor(INNER.h / lineH(pt));
+    const pages = []; let cur = [], used = 0;
+    const crossChap = ref.verses.some(x=>x.c !== ref.verses[0].c);
+    let lastChap = null;
+    ref.verses.forEach(v=>{
+      const num = (crossChap && v.c !== lastChap) ? v.c+':'+v.v : String(v.v);
+      lastChap = v.c;
+      const need = Math.ceil((num.length + 1 + v.text.length) / perLine) + 0.35;
+      if(cur.length && used + need > maxLines){ pages.push(cur); cur = []; used = 0; }
+      cur.push({num, text:v.text}); used += need;
+    });
+    if(cur.length) pages.push(cur);
+    pages.forEach((pg,i)=>deck.push({kind:'bible', title: ref.label + (pages.length>1 ? '（'+(i+1)+'/'+pages.length+'）' : ''), verses:pg, size:pt, theme:'bible'}));
+  });
+  return {slides: deck, meta};
 }
 
-function buildPptx(lesson, refs, o){
+/* ====================== PowerPoint 輸出 ====================== */
+function toPptx(deckObj){
+  const {slides, meta} = deckObj;
   const pptx = new PptxGenJS();
   pptx.layout = 'LAYOUT_WIDE';
-  pptx.title = (lesson.label||'每日箴言') + ' ' + (lesson.title||'');
-  addLessonSlides(pptx, lesson, o);
-  addBibleSlides(pptx, refs);
+  pptx.title = meta.title;
+  const F = CFG.font, SH = pptx.ShapeType;
+  const rect = (s, shape, x,y,w,h, fill, line, extra)=>s.addShape(shape, Object.assign({x,y,w,h,fill:{color:fill},line:{color:line||fill, width:line?1:0}}, extra||{}));
+
+  slides.forEach((sp, idx)=>{
+    const th = T[sp.theme || 'main'];
+    const s = pptx.addSlide();
+    s.background = {color: th.bg};
+
+    if(sp.kind === 'cover'){
+      rect(s, SH.ellipse, 9.3,-2.5,6.5,6.5,'D3EEE8');
+      rect(s, SH.ellipse, -1.6,5.1,3.8,3.8,'E1F1FA');
+      rect(s, SH.ellipse, 11.2,5.4,1.1,1.1,'BFE6DF');
+      s.addText(sp.label, {x:0.9,y:1.75,w:9,h:0.8,fontFace:F,fontSize:28,bold:true,color:th.accent});
+      s.addText(sp.title, {x:0.9,y:2.55,w:10.2,h:1.5,fontFace:F,fontSize:50,bold:true,color:th.title,fit:'shrink',valign:'middle'});
+      rect(s, SH.roundRect, 0.95,4.3,1.6,0.1,th.accent, null, {rectRadius:0.05});
+      s.addText(sp.sub, {x:0.9,y:4.6,w:8,h:0.7,fontFace:F,fontSize:26,color:th.text});
+      return;
+    }
+    if(sp.kind === 'section'){
+      rect(s, SH.ellipse, 9.8,-2.2,6,6,'FFEFC4');
+      rect(s, SH.ellipse, -1.4,5.3,3.5,3.5,'FFF3D2');
+      rect(s, SH.roundRect, 0.95,2.55,0.12,1.2,th.accent, null, {rectRadius:0.06});
+      s.addText(sp.title, {x:1.3,y:2.4,w:10.5,h:1.0,fontFace:F,fontSize:48,bold:true,color:th.title});
+      s.addText(sp.sub, {x:1.3,y:3.45,w:10.5,h:0.8,fontFace:F,fontSize:26,color:th.text});
+      return;
+    }
+
+    // 共用外框：標題、標籤、頁腳
+    rect(s, SH.roundRect, 0.6,0.45,0.1,0.55,th.accent, null, {rectRadius:0.05});
+    s.addText(sp.title, {x:0.85,y:0.3,w:th.tag ? 9.4 : W-1.7,h:0.8,fontFace:F,fontSize:28,bold:true,color:th.title,valign:'middle',fit:'shrink'});
+    if(th.tag){
+      rect(s, SH.roundRect, W-2.7,0.5,2.1,0.46,th.tagBg, null, {rectRadius:0.23});
+      s.addText(th.tag, {x:W-2.7,y:0.5,w:2.1,h:0.46,fontFace:F,fontSize:15,bold:true,color:th.title,align:'center',valign:'middle'});
+    }
+    s.addText(meta.footer, {x:0.6,y:7.1,w:9,h:0.3,fontFace:F,fontSize:11,color:th.muted});
+    s.addText((idx+1)+' / '+slides.length, {x:W-2.1,y:7.1,w:1.5,h:0.3,fontFace:F,fontSize:11,color:th.muted,align:'right'});
+
+    if(sp.kind === 'text' || sp.kind === 'bible'){
+      rect(s, SH.roundRect, AREA.x,AREA.y,AREA.w,AREA.h,th.card,th.line,{rectRadius:0.15});
+      let runs;
+      if(sp.kind === 'text'){
+        runs = sp.paras.map(t=>({text:t, options:{breakLine:true, paraSpaceAfter:10}}));
+      } else {
+        runs = [];
+        sp.verses.forEach(v=>{
+          runs.push({text:v.num+' ', options:{color:th.num, fontSize:sp.size-8, bold:true}});
+          runs.push({text:v.text, options:{color:th.text, fontSize:sp.size, breakLine:true, paraSpaceAfter:8}});
+        });
+      }
+      s.addText(runs, {x:INNER.x,y:INNER.y,w:INNER.w,h:INNER.h,fontFace:F,fontSize:sp.size,color:th.text,valign:'top',lineSpacingMultiple:1.15});
+      return;
+    }
+
+    if(sp.kind === 'table'){
+      const border = {type:'solid', color:th.line, pt:0.75};
+      const data = [];
+      if(sp.head) data.push(sp.head.map(h=>({text:h, options:{bold:true,color:'FFFFFF',fill:{color:th.head},fontSize:sp.size-2,align:'center',valign:'middle',border}})));
+      sp.rows.forEach((r,ri)=>data.push(r.cells.map((c,ci)=>({text:c, options:{fontSize:sp.size,color:th.text,fill:{color: ri%2 ? th.alt : th.card},align:sp.align[ci]||'left',valign:'middle',border}}))));
+      s.addTable(data, {x:AREA.x,y:AREA.y,w:AREA.w,colW:sp.colW,fontFace:F,rowH:[].concat(sp.head?[sp.headH]:[], sp.rows.map(r=>r.h)),margin:[0.04,0.1,0.04,0.1]});
+    }
+  });
   return pptx;
 }
 
+/* ====================== HTML 投影片（預覽 + PDF） ====================== */
+const PX = 96;
+const esc = s => String(s).replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const pos = (x,y,w,h) => 'left:'+x*PX+'px;top:'+y*PX+'px;width:'+w*PX+'px;height:'+h*PX+'px;';
+const fpx = pt => (pt*PX/72).toFixed(1)+'px';
+function tbox(x,y,w,h,style,content,valign){
+  return '<div class="ab tc" style="'+pos(x,y,w,h)+'"><div style="vertical-align:'+(valign||'middle')+';'+style+'">'+content+'</div></div>';
+}
+function circle(x,y,d,color){ return '<div class="ab" style="'+pos(x,y,d,d)+'border-radius:50%;background:#'+color+'"></div>'; }
+
+function slideHtml(sp, idx, total, meta){
+  const th = T[sp.theme || 'main'];
+  let h = '<div class="sl" style="background:#'+th.bg+'">';
+  if(sp.kind === 'cover'){
+    h += circle(9.3,-2.5,6.5,'D3EEE8') + circle(-1.6,5.1,3.8,'E1F1FA') + circle(11.2,5.4,1.1,'BFE6DF');
+    h += tbox(0.9,1.75,9,0.8,'font-size:'+fpx(28)+';font-weight:700;color:#'+th.accent, esc(sp.label));
+    h += tbox(0.9,2.55,10.2,1.5,'font-size:'+fpx(50)+';font-weight:700;color:#'+th.title, esc(sp.title));
+    h += '<div class="ab" style="'+pos(0.95,4.3,1.6,0.1)+'border-radius:6px;background:#'+th.accent+'"></div>';
+    h += tbox(0.9,4.6,8,0.7,'font-size:'+fpx(26)+';color:#'+th.text, esc(sp.sub));
+    return h + '</div>';
+  }
+  if(sp.kind === 'section'){
+    h += circle(9.8,-2.2,6,'FFEFC4') + circle(-1.4,5.3,3.5,'FFF3D2');
+    h += '<div class="ab" style="'+pos(0.95,2.55,0.12,1.2)+'border-radius:8px;background:#'+th.accent+'"></div>';
+    h += tbox(1.3,2.4,10.5,1.0,'font-size:'+fpx(48)+';font-weight:700;color:#'+th.title, esc(sp.title));
+    h += tbox(1.3,3.45,10.5,0.8,'font-size:'+fpx(26)+';color:#'+th.text, esc(sp.sub));
+    return h + '</div>';
+  }
+  h += '<div class="ab" style="'+pos(0.6,0.45,0.1,0.55)+'border-radius:6px;background:#'+th.accent+'"></div>';
+  h += tbox(0.85,0.3,th.tag ? 9.4 : W-1.7,0.8,'font-size:'+fpx(28)+';font-weight:700;color:#'+th.title, esc(sp.title));
+  if(th.tag){
+    h += '<div class="ab" style="'+pos(W-2.7,0.5,2.1,0.46)+'border-radius:23px;background:#'+th.tagBg+'"></div>';
+    h += tbox(W-2.7,0.5,2.1,0.46,'font-size:'+fpx(15)+';font-weight:700;color:#'+th.title+';text-align:center', esc(th.tag));
+  }
+  h += tbox(0.6,7.1,9,0.3,'font-size:'+fpx(11)+';color:#'+th.muted, esc(meta.footer));
+  h += tbox(W-2.1,7.1,1.5,0.3,'font-size:'+fpx(11)+';color:#'+th.muted+';text-align:right', (idx+1)+' / '+total);
+
+  if(sp.kind === 'text' || sp.kind === 'bible'){
+    h += '<div class="ab" style="'+pos(AREA.x,AREA.y,AREA.w,AREA.h)+'border-radius:20px;background:#'+th.card+';border:1px solid #'+th.line+'"></div>';
+    let inner = '';
+    if(sp.kind === 'text'){
+      inner = sp.paras.map(t=>'<div style="margin-bottom:13px;white-space:pre-wrap">'+esc(t)+'</div>').join('');
+    } else {
+      inner = sp.verses.map(v=>'<div style="margin-bottom:11px"><span style="color:#'+th.num+';font-weight:700;font-size:'+fpx(sp.size-8)+'">'+esc(v.num)+' </span>'+esc(v.text)+'</div>').join('');
+    }
+    h += '<div class="ab" style="'+pos(INNER.x,INNER.y,INNER.w,INNER.h)+'overflow:hidden;font-size:'+fpx(sp.size)+';color:#'+th.text+';line-height:1.4">'+inner+'</div>';
+  } else if(sp.kind === 'table'){
+    let t = '<table class="t" style="left:'+AREA.x*PX+'px;top:'+AREA.y*PX+'px;width:'+AREA.w*PX+'px"><colgroup>'+sp.colW.map(w=>'<col style="width:'+w*PX+'px">').join('')+'</colgroup>';
+    const bd = 'border:1px solid #'+th.line+';';
+    if(sp.head) t += '<tr style="height:'+sp.headH*PX+'px">'+sp.head.map(c=>'<th style="'+bd+'background:#'+th.head+';color:#fff;font-size:'+fpx(sp.size-2)+';text-align:center;vertical-align:middle">'+esc(c)+'</th>').join('')+'</tr>';
+    sp.rows.forEach((r,ri)=>{
+      t += '<tr style="height:'+r.h*PX+'px">'+r.cells.map((c,ci)=>'<td style="'+bd+'background:#'+(ri%2 ? th.alt : th.card)+';color:#'+th.text+';font-size:'+fpx(sp.size)+';text-align:'+(sp.align[ci]||'left')+';vertical-align:middle">'+esc(c)+'</td>').join('')+'</tr>';
+    });
+    h += t + '</table>';
+  }
+  return h + '</div>';
+}
+
+/* ====================== PDF 輸出 ====================== */
+async function makePdf(deckObj, fileName, onProgress){
+  if(!window.html2canvas || !(window.jspdf && window.jspdf.jsPDF)) throw new Error('PDF 工具未能載入，請檢查網絡後重新整理頁面。');
+  const {slides, meta} = deckObj;
+  const {jsPDF} = window.jspdf;
+  const host = document.createElement('div');
+  host.style.cssText = 'position:fixed;left:-20000px;top:0;width:1280px;height:720px;';
+  document.body.appendChild(host);
+  try{
+    if(document.fonts && document.fonts.ready) await document.fonts.ready;
+    const pdf = new jsPDF({orientation:'landscape', unit:'px', format:[1280,720], hotfixes:['px_scaling']});
+    for(let i=0;i<slides.length;i++){
+      host.innerHTML = slideHtml(slides[i], i, slides.length, meta);
+      const canvas = await html2canvas(host.firstElementChild, {scale:1.5, backgroundColor:null, logging:false, windowWidth:1280, windowHeight:720});
+      if(i>0) pdf.addPage([1280,720], 'landscape');
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 1280, 720);
+      if(onProgress) onProgress(i+1, slides.length);
+      await new Promise(r=>setTimeout(r,0));
+    }
+    pdf.save(fileName);
+  } finally { host.remove(); }
+}
+
 /* ====================== UI ====================== */
-if(typeof document !== 'undefined' && document.getElementById('go')){
+if(typeof document !== 'undefined' && document.getElementById('btnPpt')){
   const $ = id => document.getElementById(id);
   const state = { bible:null, lessons:{}, lessonNo:1 };
-
-  // 課數選單
   const sel = $('lesson');
   for(let i=1;i<=CFG.lessonCount;i++) sel.add(new Option('每日箴言 '+i, i));
 
@@ -491,8 +615,11 @@ if(typeof document !== 'undefined' && document.getElementById('go')){
   }
   async function loadLesson(n){
     if(state.lessons[n]) return state.lessons[n];
-    const html = await fetchText(CFG.lessonBase + CFG.lessonFile(n));
-    return state.lessons[n] = parseLesson(html);
+    return state.lessons[n] = parseLesson(await fetchText(CFG.lessonBase + CFG.lessonFile(n)));
+  }
+  function refreshButtons(){
+    const ok = !!(state.bible && state.lessons[state.lessonNo]);
+    ['btnPv','btnPpt','btnPdf'].forEach(id=>$(id).disabled = !ok);
   }
   async function onLessonChange(){
     const n = +sel.value; state.lessonNo = n;
@@ -505,13 +632,11 @@ if(typeof document !== 'undefined' && document.getElementById('go')){
       $('lessonStatus').className = 'status err';
       $('lessonStatus').textContent = '載入失敗：' + e.message;
     }
-    refreshGo();
+    refreshButtons();
   }
-  function refreshGo(){ $('go').disabled = !(state.bible && state.lessons[state.lessonNo]); }
-
   function renderRefs(){
     $('chips').innerHTML = ''; $('warns').innerHTML = '';
-    if(!state.bible) return null;
+    if(!state.bible) return [];
     const {results, warnings} = parseRefs($('refs').value, state.bible);
     results.forEach(r=>{
       const c = document.createElement('span'); c.className = 'chip';
@@ -521,22 +646,60 @@ if(typeof document !== 'undefined' && document.getElementById('go')){
     warnings.forEach(w=>{ const li = document.createElement('li'); li.textContent = w; $('warns').appendChild(li); });
     return results;
   }
+  async function currentDeck(){
+    const lesson = await loadLesson(state.lessonNo);
+    return buildDeck(lesson, renderRefs(), {
+      intro:$('optIntro').checked, memory:$('optMemory').checked, notes:$('optNotes').checked, scale:+$('optSize').value
+    });
+  }
+  const setStatus = (t, cls) => { $('goStatus').className = 'status ' + (cls||''); $('goStatus').textContent = t; };
+  const busy = on => ['btnPv','btnPpt','btnPdf'].forEach(id=>$(id).disabled = on || !(state.bible && state.lessons[state.lessonNo]));
+
+  function showPreview(deck){
+    const box = $('preview'); box.innerHTML = '';
+    deck.slides.forEach((sp,i)=>{
+      const d = document.createElement('div'); d.className = 'thumb';
+      d.innerHTML = slideHtml(sp, i, deck.slides.length, deck.meta) + '<em>'+(i+1)+'</em>';
+      d.addEventListener('click', ()=>{
+        const ov = $('overlay'), b = $('ovBox');
+        b.style.width = '1280px'; b.style.height = '720px';
+        b.innerHTML = slideHtml(sp, i, deck.slides.length, deck.meta);
+        b.style.transform = 'scale(' + Math.min(innerWidth*0.94/1280, innerHeight*0.9/720) + ')';
+        ov.style.display = 'flex';
+      });
+      box.appendChild(d);
+    });
+  }
+  $('overlay').addEventListener('click', ()=>{ $('overlay').style.display = 'none'; });
 
   sel.addEventListener('change', onLessonChange);
   $('refs').addEventListener('input', renderRefs);
   document.querySelectorAll('[data-ex]').forEach(b=>b.addEventListener('click',()=>{ $('refs').value = b.dataset.ex; renderRefs(); }));
 
-  $('go').addEventListener('click', async ()=>{
-    const st = $('goStatus'); st.className='status'; st.textContent='生成中…';
+  $('btnPv').addEventListener('click', async ()=>{
+    busy(true); setStatus('生成預覽中…');
+    try{ const d = await currentDeck(); showPreview(d); setStatus('共 '+d.slides.length+' 頁，撳投影片可放大。','ok'); }
+    catch(e){ console.error(e); setStatus('預覽失敗：'+e.message,'err'); }
+    busy(false);
+  });
+  $('btnPpt').addEventListener('click', async ()=>{
+    busy(true); setStatus('生成 PowerPoint 中…');
     try{
-      const lesson = await loadLesson(state.lessonNo);
-      const refs = renderRefs() || [];
-      const pptx = buildPptx(lesson, refs, {intro:$('optIntro').checked, memory:$('optMemory').checked, notes:$('optNotes').checked});
-      await pptx.writeFile({fileName: '每日箴言' + state.lessonNo + '.pptx'});
-      st.className='status ok'; st.textContent='完成，已開始下載。';
-    }catch(e){
-      console.error(e); st.className='status err'; st.textContent='生成失敗：' + e.message;
-    }
+      const d = await currentDeck();
+      await toPptx(d).writeFile({fileName:'每日箴言'+state.lessonNo+'.pptx'});
+      setStatus('完成，PowerPoint 已開始下載（共 '+d.slides.length+' 頁）。','ok');
+    }catch(e){ console.error(e); setStatus('生成失敗：'+e.message,'err'); }
+    busy(false);
+  });
+  $('btnPdf').addEventListener('click', async ()=>{
+    busy(true); setStatus('生成 PDF 中…');
+    const bar = $('bar'), fill = bar.firstElementChild; bar.style.display = 'block'; fill.style.width = '0';
+    try{
+      const d = await currentDeck();
+      await makePdf(d, '每日箴言'+state.lessonNo+'.pdf', (i,n)=>{ fill.style.width = (i/n*100)+'%'; setStatus('PDF 製作中… '+i+' / '+n); });
+      setStatus('完成，PDF 已開始下載（共 '+d.slides.length+' 頁）。','ok');
+    }catch(e){ console.error(e); setStatus('生成失敗：'+e.message,'err'); }
+    bar.style.display = 'none'; busy(false);
   });
 
   (async ()=>{
@@ -547,7 +710,7 @@ if(typeof document !== 'undefined' && document.getElementById('go')){
     }catch(e){
       $('bibleStatus').className='status err'; $('bibleStatus').textContent='聖經資料載入失敗：' + e.message;
     }
-    refreshGo();
+    refreshButtons();
   })();
   onLessonChange();
 }
