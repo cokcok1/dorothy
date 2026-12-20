@@ -1,0 +1,831 @@
+<!DOCTYPE html><html lang="zh-Hant"><head>
+<meta charset="UTF-8">
+<title>每日箴言</title>
+<style>
+    @page { size: 210mm 297mm; margin: 0; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    html { background-color: #ffffff; }
+    @media (prefers-color-scheme: dark) {
+        html { background-color: #1f1f1f; }
+    }
+    body {
+        padding: 24px 0;
+        margin: 0 auto;
+        max-width: 1160px !important;
+        border: none !important;
+        background: transparent !important;
+        font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Heiti TC", sans-serif;
+        color: #1f1f1f;
+        font-size: 11pt;
+        line-height: 1.5;
+    }
+    .page {
+        width: 210mm;
+        height: 297mm;
+        margin: 0 auto 12px auto;
+        padding: 18mm 18mm 12mm 18mm;
+        background-color: #fcf8eb;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+    }
+    @media screen and (max-width: 600px) {
+        body {
+            padding: 16px 0;
+        }
+        .page {
+            width: 100%;
+            margin: 0 auto 8px auto;
+            border: none;
+            padding: 12px 20px;
+        }
+    }
+    .page-content {
+        flex: 1 1 0;
+        min-height: 0;
+        overflow: hidden;
+    }
+    .page-content > * + * {
+        margin-top: 20px;
+    }
+    .page-content > :is(h1, h2, h3, h4) + * {
+        margin-top: 8px;
+    }
+    .page-footer {
+        flex-shrink: 0;
+        margin-top: auto;
+        padding-top: 4mm;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 8.5pt;
+        color: #64748b;
+    }
+    @media print {
+        *, *::before, *::after {
+            box-shadow: none !important;
+            text-shadow: none !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        body { padding: 0; background: none; }
+        .page {
+            margin: 0;
+            border: none;
+            break-after: page;
+            page-break-after: always;
+        }
+        .page:last-child { break-after: auto; page-break-after: auto; }
+    }
+    [contenteditable]:focus { outline: none; }
+
+    /* 自訂排版樣式 */
+    .lesson-header {
+        border-bottom: 1.5px solid #333333;
+        padding-bottom: 6px;
+        margin-bottom: 12px;
+    }
+    .book-label {
+        font-size: 10pt;
+        color: #555555;
+        letter-spacing: 0.15em;
+        margin-bottom: 4px;
+    }
+    h1.lesson-title {
+        font-size: 20pt;
+        font-weight: bold;
+        color: #111111;
+        margin: 0;
+    }
+    h2 {
+        font-size: 14pt;
+        font-weight: bold;
+        color: #111111;
+        margin: 0;
+        border-bottom: 1px solid #333333;
+        padding-bottom: 4px;
+    }
+    h3 {
+        font-size: 12pt;
+        font-weight: bold;
+        color: #111111;
+        margin: 0;
+    }
+    p {
+        margin: 0;
+        text-align: justify;
+    }
+    .indent {
+        text-indent: 2em;
+    }
+
+    /* 經文表格樣式（四欄式） */
+    .scripture-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid #222222;
+        font-size: 10pt;
+        line-height: 1.45;
+        overflow-wrap: break-word;
+    }
+    .scripture-table thead th {
+        background-color: #f3ecda;
+        border: 1px solid #222222;
+        padding: 5px 6px;
+        font-weight: bold;
+        text-align: center;
+        font-size: 9.5pt;
+    }
+    .scripture-table td {
+        border: 1px solid #222222;
+        padding: 5px 7px;
+        vertical-align: top;
+    }
+    .col-num {
+        width: 7mm;
+        text-align: center;
+    }
+    .col-letter {
+        width: 7mm;
+        text-align: center;
+    }
+    .col-ref {
+        width: 24mm;
+        white-space: nowrap;
+    }
+    .col-text {
+        width: auto;
+    }
+
+    /* 問題與書寫橫線 */
+    .question {
+        margin-top: 14px;
+    }
+    .sub-q {
+        padding-left: 1.5em;
+        margin-top: 8px;
+    }
+    .write-line {
+        border-bottom: 1px solid #555555;
+        height: 9mm;
+        width: 100%;
+        margin-bottom: 2px;
+    }
+    .think-prompt {
+        font-weight: bold;
+        margin-top: 12px;
+        margin-bottom: 4px;
+    }
+
+    /* 金句表格 */
+    .memory-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid #222222;
+        font-size: 10pt;
+        overflow-wrap: break-word;
+    }
+    .memory-table thead th {
+        background-color: #f3ecda;
+        border: 1px solid #222222;
+        padding: 6px 8px;
+        font-weight: bold;
+        text-align: center;
+        font-size: 9.5pt;
+    }
+    .memory-table td {
+        border: 1px solid #222222;
+        padding: 7px 9px;
+        vertical-align: top;
+    }
+    .mem-day {
+        width: 18mm;
+        font-weight: bold;
+        white-space: nowrap;
+    }
+    .mem-ref {
+        width: 24mm;
+        white-space: nowrap;
+    }
+
+    /* 釋經部分 */
+    .notes-item {
+        margin-top: 10px;
+        padding-left: 1.5em;
+        text-indent: -1.5em;
+    }
+</style>
+<style data-bard-injected="true">
+@media screen {
+    html {
+        background-color: #ffffff;
+    }
+    body {
+        padding: 8px 0 24px 0;
+    }
+}
+@media screen and (prefers-color-scheme: dark) {
+    html {
+        background-color: #1f1f1f;
+    }
+}
+@media screen and (max-width: 600px) {
+    body {
+        padding: 4px 0 16px 0;
+        margin: 0 auto;
+    }
+}
+</style></head>
+<body>
+<div contenteditable="true">
+<section class="page">
+  <div class="page-content">
+
+    <div class="lesson-header">
+      <div class="book-label">每日箴言</div>
+      <h1 class="lesson-title">九　控制我們的舌頭</h1>
+    </div>
+
+    <!-- 引言 -->
+    <p class="indent">俗語有云：「病從口入，禍從口出」。無數破裂的人際關係，皆因我們的舌頭造成。然而適當、有智慧地運用我們的舌頭，卻可以救回人的生命，挽回破裂的婚姻，甚至逃脫戰爭的厄運。但到底我們可以如何有效地控制我們的舌頭？讓神掌管我們的生命？首先，讓我們聽聽神的建議吧！</p>
+
+    <!-- 1 經文表格 -->
+    <table class="scripture-table">
+      <thead>
+        <tr>
+          <th class="col-num">題</th>
+          <th class="col-letter">項</th>
+          <th class="col-ref">經節</th>
+          <th class="col-text">經文內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-num">1</td><td class="col-letter"></td><td class="col-ref">箴十二 13</td><td class="col-text">惡人咀中的過錯是自己的網羅；但義人必脫離患難。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter"></td><td class="col-ref">箴十 14</td><td class="col-text">智慧人積存知識；愚妄人的口速致敗壞。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter"></td><td class="col-ref">箴廿五 11</td><td class="col-text">一句話說得合宜，就如金蘋果在銀網子裡。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="question">
+      <p>（１）俗語說：「一言可以興邦，一言可以喪邦」，你認為對否？請舉例說明。（參十二13；十14；廿五11）</p>
+      <div class="write-line"></div>
+      <div class="think-prompt">請思想：可否舉一些例子說明一個人說話之得失會造成如何嚴重的後果？</div>
+    </div>
+
+    <!-- 2 經文表格 -->
+    <table class="scripture-table">
+      <thead>
+        <tr>
+          <th class="col-num">題</th>
+          <th class="col-letter">項</th>
+          <th class="col-ref">經節</th>
+          <th class="col-text">經文內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-num">2</td><td class="col-letter"></td><td class="col-ref">箴六 16</td><td class="col-text">耶和華所恨惡的有六樣，連他心所憎惡的共有七樣；</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter"></td><td class="col-ref">箴六 17</td><td class="col-text">就是高傲的眼，撒謊的舌，流無辜人血的手，</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter"></td><td class="col-ref">箴六 18</td><td class="col-text">圖謀惡計的心，飛跑行惡的腳，</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter"></td><td class="col-ref">箴六 19</td><td class="col-text">吐謊言的假見證，並弟兄中布散紛爭的人。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter"></td><td class="col-ref">箴十二 22</td><td class="col-text">說謊言的咀為耶和華所憎惡；行事誠實的，為他所喜悅。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="question">
+      <p>（２）在你的感覺中，怎麼樣的說話令你最反感？</p>
+      <div class="write-line"></div>
+      <p style="margin-top: 8px;">神憎惡的說話是什麼？（六 16－19；十二22）</p>
+      <div class="write-line"></div>
+      <div class="think-prompt">請思想：你最討厭的說話又是什麼？為何你最討厭這些話？</div>
+    </div>
+
+    <!-- 3 經文表格 -->
+    <table class="scripture-table">
+      <thead>
+        <tr>
+          <th class="col-num">題</th>
+          <th class="col-letter">項</th>
+          <th class="col-ref">經節</th>
+          <th class="col-text">經文內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-num">3</td><td class="col-letter">a</td><td class="col-ref">箴十二 23</td><td class="col-text">通達人隱藏知識；愚昧人的心彰顯愚昧。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴十四 5</td><td class="col-text">誠實見證人不說謊話；假見證人吐出謊言。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">c</td><td class="col-ref">箴十八 13</td><td class="col-text">未曾聽完先回答的，便是他的愚昧和羞辱。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">c</td><td class="col-ref">箴廿九 20</td><td class="col-text">你見言語急躁的人嗎？愚昧人比他更有指望。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">d</td><td class="col-ref">箴十四 23</td><td class="col-text">諸般勤勞都有益處；咀上多言乃致窮乏。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">e</td><td class="col-ref">箴十九 28</td><td class="col-text">匪徒作見證戲笑公平；惡人的口吞下罪孽。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">f</td><td class="col-ref">箴廿二 14</td><td class="col-text">淫婦的口為深坑；耶和華所憎惡的，必陷在其中。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="question">
+      <p>（３）箴言提醒我們在說話時要避免些什麼？原因何在？</p>
+      <div class="sub-q">（ａ）十二 23<div class="write-line"></div></div>
+      <div class="sub-q">（ｂ）十四 5<div class="write-line"></div></div>
+      <div class="sub-q">（ｃ）十八 13；廿九20<div class="write-line"></div></div>
+      <div class="sub-q">（ｄ）十四 23<div class="write-line"></div></div>
+      <div class="sub-q">（ｅ）十九 28<div class="write-line"></div></div>
+      <div class="sub-q">（ｆ）廿二 14<div class="write-line"></div></div>
+      <p style="margin-top: 8px;">以上的錯誤有那些是你曾犯過的？結果如何？</p>
+      <div class="write-line"></div>
+      <div class="think-prompt">請思想：上述要注意的原則中，那些是你曾忽略的？請分享，並說明有何結果。</div>
+    </div>
+
+    <!-- 4 經文表格 -->
+    <table class="scripture-table">
+      <thead>
+        <tr>
+          <th class="col-num">題</th>
+          <th class="col-letter">項</th>
+          <th class="col-ref">經節</th>
+          <th class="col-text">經文內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-num">4</td><td class="col-letter">a</td><td class="col-ref">箴廿六 23</td><td class="col-text">火熱的咀，奸惡的心，好象銀渣包的瓦器。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴十七 4</td><td class="col-text">行惡的，留心聽奸詐之言；說謊的，側耳聽邪惡之語。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">c</td><td class="col-ref">箴十七 20</td><td class="col-text">心存邪僻的，尋不著好處；舌弄是非的，陷在禍患中。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">d</td><td class="col-ref">箴廿五 23</td><td class="col-text">北風生雨，讒謗人的舌頭也生怒容。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">e</td><td class="col-ref">箴廿六 24</td><td class="col-text">怨恨人的，用咀粉飾，心裡卻藏著詭詐；</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">e</td><td class="col-ref">箴廿六 25</td><td class="col-text">他用甜言蜜語，你不可信他，因為他心中有七樣可憎惡的。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">e</td><td class="col-ref">箴廿六 26</td><td class="col-text">他雖用詭詐遮掩自己的怨恨，他的邪惡必在會中顯露。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">f</td><td class="col-ref">箴廿六 27</td><td class="col-text">挖陷坑的，自己必掉在其中；滾石頭的，石頭必反滾在他身上。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">f</td><td class="col-ref">箴廿六 28</td><td class="col-text">虛謊的舌恨他所壓傷的人；諂媚的口敗壞人的事。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="question">
+      <p>（４）說謊，假見證為何是神所憎惡的？你對別人的謊言、假見證有何感受？</p>
+      <div class="write-line"></div>
+      <div class="sub-q">（ａ）廿六 23<div class="write-line"></div></div>
+      <div class="sub-q">（ｂ）十七 4<div class="write-line"></div></div>
+      <div class="sub-q">（ｃ）十七 20<div class="write-line"></div></div>
+      <div class="sub-q">（ｄ）廿五 23<div class="write-line"></div></div>
+      <div class="sub-q">（ｅ）廿六 24－26<div class="write-line"></div><div class="write-line"></div></div>
+      <div class="sub-q">（ｆ）廿六 27－28<div class="write-line"></div><div class="write-line"></div></div>
+      <div class="sub-q">（ｇ）你以往曾否試過犯以上的罪？感受如何？現在是否已經勝過？怎樣勝過？<div class="write-line"></div></div>
+      <div class="think-prompt">請思想：對那些常說謊者你有何感受？你試過說謊嗎？請分享你事後的感受及經歷。</div>
+    </div>
+
+    <!-- 5 經文表格 -->
+    <table class="scripture-table">
+      <thead>
+        <tr>
+          <th class="col-num">題</th>
+          <th class="col-letter">項</th>
+          <th class="col-ref">經節</th>
+          <th class="col-text">經文內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-num">5</td><td class="col-letter">a</td><td class="col-ref">箴十一 13</td><td class="col-text">往來傳舌的，洩漏密事；心中誠實的，遮隱事情。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴十六 27</td><td class="col-text">匪徒圖謀奸惡，咀上彷彿有燒焦的火。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">c</td><td class="col-ref">箴十六 28</td><td class="col-text">乖僻人播散紛爭；傳舌的，離間密友。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">d</td><td class="col-ref">箴十七 9</td><td class="col-text">遮掩人過的，尋求人愛；屢次挑錯的，離間密友。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">e</td><td class="col-ref">箴二十 19</td><td class="col-text">往來傳舌的，洩漏密事；大張嘴的，不可與他結交。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">f</td><td class="col-ref">箴廿一 28</td><td class="col-text">作假見證的必滅亡；惟有聽真情而言的，其言長存。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">g</td><td class="col-ref">箴廿六 20</td><td class="col-text">火缺了柴就必熄滅；無人傳舌，爭競便止息。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">h</td><td class="col-ref">箴廿六 22</td><td class="col-text">傳舌人的言語，如同美食，深入人的心腹。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">i</td><td class="col-ref">箴三十 10</td><td class="col-text">你不要向主人讒謗僕人，恐怕他咒詛你，你便算為有罪。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="question">
+      <p>（５）聖經對流言與是非等之看法又如何？不善處理舌頭會引致什麼惡果？請解釋。（可參NIV）</p>
+      <div class="sub-q">（ａ）十一 13<div class="write-line"></div></div>
+      <div class="sub-q">（ｂ）十六 27<div class="write-line"></div></div>
+      <div class="sub-q">（ｃ）十六 28<div class="write-line"></div></div>
+      <div class="sub-q">（ｄ）十七 9<div class="write-line"></div></div>
+      <div class="sub-q">（ｅ）二十 19<div class="write-line"></div></div>
+      <div class="sub-q">（ｆ）廿一 28<div class="write-line"></div></div>
+      <div class="sub-q">（ｇ）廿六 20<div class="write-line"></div></div>
+      <div class="sub-q">（ｈ）廿六 22<div class="write-line"></div></div>
+      <div class="sub-q">（ｉ）三十 10<div class="write-line"></div></div>
+      <div class="sub-q">（ｊ）請分享你個人對流言與是非之看法，及你個人的經歷或體驗。<div class="write-line"></div></div>
+      <div class="think-prompt">請思想：上述經文所說的，你有同感嗎？那一節經文所說的是你經歷過的？請分享。</div>
+    </div>
+
+    <!-- 6 經文表格 -->
+    <table class="scripture-table">
+      <thead>
+        <tr>
+          <th class="col-num">題</th>
+          <th class="col-letter">項</th>
+          <th class="col-ref">經節</th>
+          <th class="col-text">經文內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-num">6</td><td class="col-letter"></td><td class="col-ref">箴十 19</td><td class="col-text">多言多語難免有過；禁止咀唇是有智慧。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter"></td><td class="col-ref">箴十四 33</td><td class="col-text">智慧存在聰明人心中；愚昧人心裡所存的，顯而易見。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter"></td><td class="col-ref">箴廿一 23</td><td class="col-text">謹守口與舌的，就保守自己免受災難。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="question">
+      <p>（６）聖經還提醒我們在說話時要注意些什麼？（參十 19；十四33；廿一23）</p>
+      <div class="write-line"></div>
+      <div class="write-line"></div>
+      <div class="think-prompt">請思想：你過去是否曾試過「言多必失」之經歷？請分享。</div>
+    </div>
+
+    <!-- 7 經文表格 -->
+    <table class="scripture-table">
+      <thead>
+        <tr>
+          <th class="col-num">題</th>
+          <th class="col-letter">項</th>
+          <th class="col-ref">經節</th>
+          <th class="col-text">經文內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-num">7</td><td class="col-letter">a</td><td class="col-ref">箴十 13</td><td class="col-text">明哲人咀裡有智慧；無知人背上受刑杖。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴十 31</td><td class="col-text">義人的口滋生智慧；乖謬的舌必被割斷。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴十 32</td><td class="col-text">義人的咀能令人喜悅；惡人的口說乖謬的話。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">c</td><td class="col-ref">箴十五 2</td><td class="col-text">智慧人的舌善發知識；愚昧人的口吐出愚昧。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">d</td><td class="col-ref">箴十五 28</td><td class="col-text">義人的心，思量如何回答；惡人的口吐出惡言。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">e</td><td class="col-ref">箴廿三 9</td><td class="col-text">你不要說話給愚昧人聽，因他必藐視你智慧的言語。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">e</td><td class="col-ref">箴廿九 11</td><td class="col-text">愚妄人怒氣全發；智慧人忍氣含怒。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="question">
+      <p>（７）神所喜悅的言語是怎樣的言語？它有何特色？</p>
+      <div class="sub-q">（ａ）十 13<div class="write-line"></div></div>
+      <div class="sub-q">（ｂ）十 31－32<div class="write-line"></div></div>
+      <div class="sub-q">（ｃ）十五 2<div class="write-line"></div></div>
+      <div class="sub-q">（ｄ）十五 28<div class="write-line"></div></div>
+      <div class="sub-q">（ｅ）廿三 9；廿九11<div class="write-line"></div><div class="write-line"></div></div>
+      <div class="sub-q">（ｆ）你最需要在那方面下功夫，才能在言語上討神喜悅？<div class="write-line"></div></div>
+    </div>
+
+    <!-- 8 經文表格 -->
+    <table class="scripture-table">
+      <thead>
+        <tr>
+          <th class="col-num">題</th>
+          <th class="col-letter">項</th>
+          <th class="col-ref">經節</th>
+          <th class="col-text">經文內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-num">8</td><td class="col-letter">a</td><td class="col-ref">箴十 11</td><td class="col-text">義人的口是生命的泉源；強暴蒙蔽惡人的口。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">a</td><td class="col-ref">箴十三 3</td><td class="col-text">謹守口的，得保生命；大張咀的，必致敗亡。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">a</td><td class="col-ref">箴十八 21</td><td class="col-text">生死在舌頭的權下，喜愛它的，必吃它所結的果子。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴十二 6</td><td class="col-text">惡人的言論是埋伏流人的血；正直人的口必拯救人。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">c</td><td class="col-ref">箴十五 1</td><td class="col-text">回答柔和，使怒消退；言語暴戾，觸動怒氣。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">d</td><td class="col-ref">箴十四 3</td><td class="col-text">愚妄人口中驕傲，如杖責打己身；智慧人的咀必保守自己。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">e</td><td class="col-ref">箴十二 14</td><td class="col-text">人因口所結的果子，必飽得美福；人手所做的，必為自己的報應。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">e</td><td class="col-ref">箴十八 20</td><td class="col-text">人口中所結的果子，必充滿肚腹；他咀所出的，必使他飽足。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">f</td><td class="col-ref">箴十三 2</td><td class="col-text">人因口所結的果子，必享美福；奸詐人必遭強暴。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">g</td><td class="col-ref">箴十五 23</td><td class="col-text">口善應對，自覺喜樂；話合其時，何等美好。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">g</td><td class="col-ref">箴十五 30</td><td class="col-text">眼有光，使心喜樂；好信息，使骨滋潤。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">g</td><td class="col-ref">箴廿三 15</td><td class="col-text">我兒，你心若存智慧，我的心也甚歡喜。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">g</td><td class="col-ref">箴廿三 16</td><td class="col-text">你的咀若說正直話，我的心腸也必快樂。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">h</td><td class="col-ref">箴十二 25</td><td class="col-text">人心憂慮，屈而不伸；一句良言，使心歡樂。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="question">
+      <p>（８）說話得體，合神心意，會產生什麼結果？你是否有同感？請分享。</p>
+      <div class="sub-q">（ａ）十 11；十三3；十八21<div class="write-line"></div><div class="write-line"></div><div class="write-line"></div></div>
+      <div class="sub-q">（ｂ）十二 6<div class="write-line"></div></div>
+      <div class="sub-q">（ｃ）十五 1<div class="write-line"></div></div>
+      <div class="sub-q">（ｄ）十四 3<div class="write-line"></div></div>
+      <div class="sub-q">（ｅ）十二 14；十八20<div class="write-line"></div><div class="write-line"></div></div>
+      <div class="sub-q">（ｆ）十三 2<div class="write-line"></div></div>
+      <div class="sub-q">（ｇ）十五 23，30；廿三15－16<div class="write-line"></div><div class="write-line"></div></div>
+      <div class="sub-q">（ｈ）十二 25<div class="write-line"></div></div>
+    </div>
+
+    <!-- 9 經文表格 -->
+    <table class="scripture-table">
+      <thead>
+        <tr>
+          <th class="col-num">題</th>
+          <th class="col-letter">項</th>
+          <th class="col-ref">經節</th>
+          <th class="col-text">經文內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-num">9</td><td class="col-letter">a</td><td class="col-ref">箴十 20</td><td class="col-text">義人的舌乃似高銀；惡人的心所值無幾。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">a</td><td class="col-ref">箴十 21</td><td class="col-text">義人的口教養多人；愚昧人因無知而死亡。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴十六 10</td><td class="col-text">王的咀中有神語，審判之時，他的口必不差錯。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">c</td><td class="col-ref">箴十六 13</td><td class="col-text">公義的咀為王所喜悅；說正直話的，為王所喜愛。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="question">
+      <p>（９）「義人的舌」是什麼意思？它有何好處？</p>
+      <div class="sub-q">（ａ）十 20－21<div class="write-line"></div></div>
+      <div class="sub-q">（ｂ）十六 10<div class="write-line"></div></div>
+      <div class="sub-q">（ｃ）十六 13<div class="write-line"></div></div>
+      <div class="think-prompt">請思想：在平常日子的表現中，你是否具「義人的舌」之特質？你會怎樣操練自己？</div>
+    </div>
+
+    <!-- 10 經文表格 -->
+    <table class="scripture-table">
+      <thead>
+        <tr>
+          <th class="col-num">題</th>
+          <th class="col-letter">項</th>
+          <th class="col-ref">經節</th>
+          <th class="col-text">經文內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-num">10</td><td class="col-letter">a</td><td class="col-ref">箴二十 15</td><td class="col-text">有金子和許多珍珠（或譯：紅寶石），惟有知識的咀乃為貴重的珍寶。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴廿二 17</td><td class="col-text">你須側耳聽受智慧人的言語，留心領會我的知識。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴廿二 18</td><td class="col-text">你若心中存記，咀上咬定，這便為美。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴廿二 19</td><td class="col-text">我今日以此特特指教你，為要使你倚靠耶和華。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴廿二 20</td><td class="col-text">謀略和知識的美事，我豈沒有寫給你嗎？</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴廿二 21</td><td class="col-text">要使你知道真言的實理，你好將真言回覆那打發你來的人。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="question">
+      <p>（１０）「知識的言語」又是什麼意思？聖經如何推許它？請分享你的意見。</p>
+      <div class="sub-q">（ａ）二十 15<div class="write-line"></div></div>
+      <div class="sub-q">（ｂ）廿二 17－21<div class="write-line"></div><div class="write-line"></div><div class="write-line"></div></div>
+    </div>
+
+    <!-- 11 經文表格 -->
+    <table class="scripture-table">
+      <thead>
+        <tr>
+          <th class="col-num">題</th>
+          <th class="col-letter">項</th>
+          <th class="col-ref">經節</th>
+          <th class="col-text">經文內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-num">11</td><td class="col-letter">a</td><td class="col-ref">箴十六 21</td><td class="col-text">心中有智慧，必稱為通達人；咀中的甜言，加增人的學問。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴十六 24</td><td class="col-text">良言如同蜂房，使心覺甘甜，使骨得醫治。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">c</td><td class="col-ref">箴十二 18</td><td class="col-text">說話浮躁的，如刀刺人；智慧人的舌頭卻為醫人的良藥。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">d</td><td class="col-ref">箴廿七 21</td><td class="col-text">鼎為煉銀，爐為煉金，人的稱讚也試煉人。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="question">
+      <p>（１１）「良言」、「甜言」即富鼓勵性、欣賞性的言語，這些言語有何好處？你同意否？為什麼？</p>
+      <div class="sub-q">（ａ）十六 21<div class="write-line"></div></div>
+      <div class="sub-q">（ｂ）十六 24<div class="write-line"></div></div>
+      <div class="sub-q">（ｃ）十二 18<div class="write-line"></div></div>
+      <div class="sub-q">（ｄ）廿七 21<div class="write-line"></div></div>
+    </div>
+
+    <!-- 12 經文表格 -->
+    <table class="scripture-table">
+      <thead>
+        <tr>
+          <th class="col-num">題</th>
+          <th class="col-letter">項</th>
+          <th class="col-ref">經節</th>
+          <th class="col-text">經文內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-num">12</td><td class="col-letter"></td><td class="col-ref">箴廿五 15</td><td class="col-text">恆常忍耐可以勸動君王；柔和的舌頭能折斷骨頭。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="question">
+      <p>（１２）「柔和的說話」又有何好處？（廿五 15）你是否經歷過？請分享。</p>
+      <div class="write-line"></div>
+      <div class="write-line"></div>
+    </div>
+
+    <div class="question">
+      <p>（１３）這課查經對你幫助最大的是什麼？請分享。</p>
+      <div class="write-line"></div>
+      <div class="think-prompt">請思想：神所讚賞的言語中，那些是你最缺乏的？你將如何改善自己？</div>
+    </div>
+
+    <!-- 每日箴言（金句） -->
+    <h3>每日箴言 (金句)</h3>
+    <table class="memory-table">
+      <thead>
+        <tr>
+          <th class="mem-day">日期</th>
+          <th class="mem-ref">經節</th>
+          <th>金句內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="mem-day">第一日</td><td class="mem-ref">箴十三 3</td><td>謹守口的，得保生命；大張咀的，必致敗亡。</td></tr>
+        <tr><td class="mem-day">第二日</td><td class="mem-ref">箴十四 23</td><td>諸般勤勞都有益處；咀上多言乃致窮乏。</td></tr>
+        <tr><td class="mem-day">第三日</td><td class="mem-ref">箴十一 13</td><td>往來傳舌的，洩漏密事；心中誠實的，遮隱事情。</td></tr>
+        <tr><td class="mem-day">第四日</td><td class="mem-ref">箴十七 9</td><td>遮掩人過的，尋求人愛；屢次挑錯的，離間密友。</td></tr>
+        <tr><td class="mem-day">第五日</td><td class="mem-ref">箴二十 19</td><td>往來傳舌的，洩漏密事；大張嘴的，不可與他結交。</td></tr>
+        <tr><td class="mem-day">第六日</td><td class="mem-ref">箴廿六 20</td><td>火缺了柴就必熄滅；無人傳舌，爭競便止息。</td></tr>
+      </tbody>
+    </table>
+
+    <!-- 釋經講義 -->
+    <h2>（九）控制我們的舌頭</h2>
+    <p class="indent">俗語有云，「病從口入，禍從口出」，亦有人說，「一言可以興邦，可以喪邦。」無數夫婦感情破裂，朋友親屬反目，甚至國家元首失去民心，往往因說話不當而起。控制自己舌頭，無論對己對人，也是急不容緩的。但到底我們要怎樣控制自己舌頭？怎樣才可以用舌頭建立人而不是拆毀人？神的心意如何？箴言有頗詳細的交代。</p>
+
+    <div class="notes-item">（１）在神所造萬物中，沒有任何動物是好象人一樣，單憑言語，便可以發揮無比威力。俗語有謂「一言可以興邦，一言可以喪邦」正是此意。箴言對此有何看法？<br>
+      十二 13 「惡人」特別是針對那些不信神，與神為敵的人而言的，這些人言語的錯失令自己受累。「病從口入，禍從口出」正是這意思。但跟從神的義人謹慎言語，所以可脫離上述患難。<br>
+      十 14 「愚妄人」乃指那些不按神原則辦事，不認識神的人，他們說話「不經大腦」，所以自招損失；但智慧人則充滿知識，能說合宜的話，所以不受其害。<br>
+      廿五 11 這句有「相宜」、「令人喜悅、開心」的意思。
+    </div>
+
+    <div class="notes-item">（２）有些說話是神討厭的，這些話包括：<br>
+      六 16－19及十二22所提的<br>
+      （i）撒謊的舌，口不對心，騙人的話。<br>
+      （ii）假見證，冤枉無辜者，捏造事實害人者。<br>
+      （iii）挑撥離間，引起紛爭，講是非者。
+    </div>
+
+    <div class="notes-item">（３）為免惹禍上身，在說話時不討神厭，所以箴言提醒我們在說話時要避免：<br>
+      （ａ）十二 22「獻醜」show-off，唯恐天下人不知。<br>
+      （ｂ）十四 5 要注意誠實，不可說謊，不可作假見證。<br>
+      （ｃ）十八 13，廿九20 要先聽完別人的問題才回答，不可冒失開口。<br>
+      （ｄ）十四 23 多做事，少說話，切忌「口水多過茶」（說話多而無當）。<br>
+      （ｅ）十九 28 不要將真理、法律、規則當作笑柄，當然，也不可取笑人，將自己的快樂建立在別人的痛苦上。<br>
+      （ｆ）廿二 14 「淫婦的口」：賣弄風騷、挑逗欲念、引人去干不道德行為的話必須禁絕。
+    </div>
+
+    <div class="notes-item">（４）為何神憎惡說謊及假見證？聖經這樣說：<br>
+      （ａ）廿六 23 「火熱的咀」原文是「滑咀」，即「口不對心」的說話，表面說得漂亮，心卻是奸惡的，這就好比「銀渣包的瓦器」，瓦器上了銀色，表面好看，實則一碰即破，很容易被揭穿。<br>
+      （ｂ）十七 4 神憎惡說謊及假見證的第二個原因，是他們如毒瘡，影響愈來愈大，顛倒是非。<br>
+      （ｃ）十七 20 是非使自己（別人）陷在禍患中。所以神憎惡它。<br>
+      （ｄ）廿五 23 「讒謗人的舌頭」就是背後說人壞話的舌頭，即廣東話「督背脊」的意思。這些話很容易惹來怒氣，破壞人際關係。<br>
+      （ｅ）廿六 24－26 說這些話的人通常是陰險的，得不到別人信任的，遲早這些人的邪惡會公諸於世，為人所知。<br>
+      （ｆ）廿六 27－28 這些人必自食其果。說謊者會恨曾被他騙過、傷害過的人，怕他們揭發自己的罪；諂媚的結果是成事不足，敗事有餘。
+    </div>
+
+    <div class="notes-item">（５）流言與是非是我們日常生活中常見的，有人說「假話傳了一百次自然會變成真理」，不少人也身受其害。聖經對這些話又有何看法？<br>
+      （ａ）十一 13 往來傳舌者很容易將人的隱私也揭露出來，這樣做自然會傷害人的心靈及自尊。<br>
+      （ｂ）十六 27 「燒焦的火」乃猛烈的火，很容易會灼傷人，同樣，圖謀奸惡者的咀也容易傷人。<br>
+      （ｃ）十六 28 乖僻者乃將是非顛倒，黑白不分，這些人的舌頭很易散播紛爭；傳舌、傳流言是非者亦會離間密友，破壞人際關係。<br>
+      （ｄ）十七 9 「屢次挑錯」乃「喜歡在雞蛋裡挑骨頭」的意思，這些人最易與人關係破裂。<br>
+      （ｅ）二十 19 參5a，因傳舌者喜歡揭人隱私，所以人不敢與他們結交。「大張咀」者亦是往來傳舌者的寫照。<br>
+      （ｆ）廿一 28 神說「假見證的」必滅亡，到底這是指作假見證的人？還是他所作的假見證？從下句「其言長存」看來似乎是指假見證，而不是那人。但作假見證者終必自食其果，這是聖經所明言的。<br>
+      （ｇ）廿六 20 爭競、人與人之間的糾紛多因人傳舌而起，生生不息，不斷擴大，只要傳舌的止息，爭競便較易平息。<br>
+      （ｈ）廿六 22 這經文說明一般人較喜歡聽人傳舌，較喜歡聽流言，即「八卦新聞」（小道消息）。<br>
+      （ｉ）三十 10 神不獨不喜流言是非，他也不喜歡人向主人讒謗僕人，這是罪；而且那僕人會咒詛他。因此，門徒亦宜謹記，不可在上司面前「督人背脊」（背著人說是非），這也是罪。<br>
+      若你的同事常在上司面前道你的不是，上司轉告你，你會否在上司面前也批評那同事以報復？你認為神喜歡我們這樣做嗎？為什麼？
+    </div>
+
+    <div class="notes-item">（６）神除了不喜歡傷害人的說話外，他也不喜歡「多言」，為什麼？<br>
+      （i）十19 俗語有謂「言多必失」就是這個意思。過多說話容易得罪人。<br>
+      （ii）十四33 智慧人深藏不露，但愚昧人所知的，很易「見底」（讓人看見其料子有限），因他藏不住自己所知的。<br>
+      （iii）廿一23 所謂「謹守」乃是「有節制」的意思，在合宜的時候，用合宜的語氣，對合宜的人說合宜的話。很多時我們闖禍，是因為我們說話沒有節制。時候不合宜、語氣方法不合宜、或是太火爆失去控制以致得罪人。
+    </div>
+
+    <div class="notes-item">（７）神不是叫我們不說話，乃是叫我們要有節制地說話，另外說話不是為了炫耀自己，乃為建立人。下列經文充分說明了神對我們說話原則之心意：<br>
+      （a）神所喜悅的說話是有智慧（有神的原則、教導為據的）。<br>
+      （b）是能帶出智慧（主基督）及神的道的。<br>
+      （b）是能令人喜悅，能建立人的。<br>
+      （c）參ａ－ｂ，「知識」按箴言的用法，是指從神而來的知識。<br>
+      （d）是先經大腦思索，不是冒失開口的。<br>
+      （e）是有選擇，對合宜的人說合宜的話的。<br>
+      （e）是在心平氣和，怒氣受到控制的情形下說的。絕不會在火爆時大鬧，冒失開口。
+    </div>
+
+    <div class="notes-item">（８）說話得體之結果：<br>
+      （ａ）「生命的泉源」：能滋潤人的生命，建立人的生命（十 11），叫人更充滿生命力與喜樂。十三3「謹守口」：小心所說的每一句話，應說的說，不應說的則不說，盡量不要多講，這樣做甚至能保我們的生命免去不必要之災禍。十八21舌頭甚至可以操縱一個人的生命。<br>
+      （ｂ）十二6「正直人」乃指公義、在神眼中看為正義，謹守神原則的人。這些人會敢言，能救人。<br>
+      （ｃ）十五1 柔和的話能止息別人的怒氣<br>
+      （ｄ）十四3「智慧人的咀」是指充滿著從神而來的智慧、原則的咀。從上句看來，這裡包涵著與「口中驕傲」相反的意思，即「謙卑的咀」的意思。愈是謙卑，愈能保守自己免去「被人鋤」（挫其銳氣），被人攻擊。<br>
+      （ｅ）十二 14；十八20 「口中的果子」即是運用言語上的恩賜去幫助、安慰、鼓勵、建立人，或去傳福音叫人信主得救而來的果子。我們見到這些果子時，必有說不出的滿足與喜樂。這是神對善用咀唇去建立人者之賞賜。<br>
+      （ｆ）參ｅ<br>
+      （ｇ）十五 23 得體的說話亦包括「善於應對」──用合理，合適的說話去回答別人，按別人所問的回應，以鼓勵的話、以合乎聖經原則的話去建立別人。結果是自己也覺喜樂，不會後悔說錯話。「話合其時」──得體的說話不獨要合宜，且要合時，應說時說，不應說時則不說。在別人最需要安慰時說安慰的話，最需要鼓勵時說鼓勵的話，在別人能聽得入勸諫時以愛心說誠實話……，結果一定美好！<br>
+      十五 30 「好信息」即福音，好消息，會使人的骨也得到滋潤，更重要的「好消息」是主為我們這些不配的罪人流血身死，贖我們的罪，使我們能出死入生。傳這信息，會令更多人得著生命。<br>
+      廿三 15－16「心存智慧」乃心存神的話，神的原則──結果神的心（所羅門乃預表著神）也會歡喜。「正直話」乃指公義、誠實的話，是就說是，不是則說不是，不畏強權、暴力，這也是神所喜悅的。得神喜悅比任何東西都重要，因為我們一生所要做的，就是要討神的喜悅。<br>
+      （ｈ）十二 25 「一句良言」：好的說話，安慰鼓勵的說話會使一個憂心忡忡的人變得開朗。
+    </div>
+
+    <div class="notes-item">（９）聖經稱讚「義人的舌」有下列好處：<br>
+      （ａ）十 20 「高銀」：原為「很值錢的精銀」的意思。義人的舌是很有價值的，能帶來大果效，是很貴重的。今天的人以名人之演講算為值錢，但神說，義人的話更值錢。<br>
+      十 21 這是為解釋20節而來的，為何義人的口值錢，因它能教導很多人，改變很多人，建立及拯救很多人。<br>
+      （ｂ）十六 10 「神話」乃是「默示的話」，從上文下理看來，應指從神而來的啟示及原則。但是否所有王均有？答案是否定的。這「王」原指所羅門，但亦預表主基督。無論是誰，只要他有神之默示及原則，他的審判便絕對無誤。<br>
+      （ｃ）十六 13 義人的話也是指公義、忠誠正直的話，這些話不獨為神所喜愛，亦為王（所羅門）、為我們的主基督所喜愛。
+    </div>
+
+    <div class="notes-item">（１０）聖經亦稱許「知識的言語」，原因：<br>
+      （ａ）二十 15 「知識」是指明辨是非、事實、數據、對正、反意見有清楚認識。「知識」按箴言內容看，是與認識耶和華分不開的。所以知識應指有神的原則、智慧為基礎之知識而言。知識的話遠勝一切金子和珍珠寶石。<br>
+      （ｂ）廿二 17－21這段經文將「知識」與「智慧人的話」、「真理」（或作「真言」），即真實的話相提並論。這「知識」乃從「我」（即主基督，參 八22-31）而來，是從倚靠耶和華而得（19節）。有這種知識者必會好得無比（18節）。
+    </div>
+
+    <div class="notes-item">（１１）神亦鼓勵信徒多用「良言」，原因是：<br>
+      （ａ）「甜言」、「良言」乃欣賞、帶鼓勵性之說話，十六 21智慧能使人透徹了解、分析事理，但富鼓勵性、欣賞性的話能使人更有上進心，容易學習得更好。<br>
+      （ｂ）十六 24 欣賞、鼓勵性的話好象蜂蜜一樣，能使人心覺甘甜，肉體甚至骨也得醫治。（可請組員分享經歷）<br>
+      （ｃ）十二 18 浮躁的說話如刀刺人（可請組員分享他們的經歷），但智慧人的舌頭──帶著神的智慧，在合宜的時間，用合宜的話，對合宜的人用合適的方式帶出來的話，是醫人的良藥──叫人的怒氣、憂慮、不平、懼怕、不滿消除！<br>
+      （ｄ）廿七 21 煉金煉銀都是愈煉愈精的，鼎及爐可以煉金煉銀，但人的欣賞、稱讚則可以將人煉得愈來愈好，愈來愈精。
+    </div>
+
+    <div class="notes-item">（１２）廿五 15 俗語有謂「以柔制剛」，忍耐可以勸得動君王；「柔和的話」即不帶怒氣、不暴躁、溫柔鎮靜平陳事理的說話，果效奇大，甚至可以折斷人的骨，即更硬的心也可被溶化。</div>
+
+  </div>
+  <footer class="page-footer">
+    <span>每日箴言</span>
+    <span>Page 1 of 1</span>
+  </footer>
+</section>
+</div>
+
+<script data-bard-injected="true" data-bard-page-paginator="true">'use strict';(function(){function E(a){return a.classList&&a.classList.contains("page")&&!(a.parentElement&&a.parentElement.closest(".page"))}function u(){return Array.from(r.querySelectorAll(".page")).filter(E)}function v(a){return a.querySelector(":scope > .page-content")}function t(a){return a.scrollHeight-a.clientHeight<=1}function F(a){return a&&a.children.length&&a.clientHeight?(a.lastElementChild.getBoundingClientRect().bottom-a.getBoundingClientRect().top)/a.clientHeight:0}function Q(a,b){var c=
+[[1E3,"m"],[900,"cm"],[500,"d"],[400,"cd"],[100,"c"],[90,"xc"],[50,"l"],[40,"xl"],[10,"x"],[9,"ix"],[5,"v"],[4,"iv"],[1,"i"]],d="";for(let [e,f]of c)for(;a>=e;)d+=f,a-=e;return b?d.toUpperCase():d}function R(a){var b=[];a=[...a];var c=0,d=0,e=[];for(var f of a)e.push(d),d+=f.length;for(e.push(d);c<a.length;)if(f=x.get(a[c])){d=c;for(var g=0;d<a.length&&x.get(a[d])&&x.get(a[d]).nu===f.nu;)g=g*10+x.get(a[d]).v,d++;b.push({start:e[c],end:e[d],value:g,kind:"dec",nu:f.nu});c=d}else if(!/[ivxlcdm]/i.test(a[c])||
+c!==0&&/\p{L}/u.test(a[c-1]))c++;else{for(g=c;g<a.length&&/[ivxlcdm]/i.test(a[g]);)g++;let h=a.slice(c,g).join("");if((g===a.length||!/\p{L}/u.test(a[g]))&&S.test(h)&&h.length>0){f=b;d=f.push;c=e[c];var k=e[g];let m={i:1,v:5,x:10,l:50,c:100,d:500,m:1E3},l=0,n=h.toLowerCase();for(let q=0;q<n.length;q++){let p=m[n[q]];l+=p<(m[n[q+1]]||0)?-p:p}d.call(f,{start:c,end:k,value:l,kind:"roman",upper:h===h.toUpperCase()})}c=g}return b}function z(a){return a.querySelector(":scope > .page-footer, :scope > footer")}
+function G(a){a=r.createTreeWalker(a,NodeFilter.SHOW_TEXT);for(var b=[],c="",d;d=a.nextNode();){let e=d.nodeValue,f=0;for(let g of R(e))c+=e.slice(f,g.start)+"#",f=g.end,b.push(Object.assign(g,{node:d}));c+=e.slice(f)}return{toks:b,skeleton:c.replace(/\s+/g," ").trim()}}function A(a,b,c){return b==="right"?a.length-1-c:c}function H(a,b){if(!b||b.node!==a.node)return null;var c=a.node.nodeValue;return a.start<b.start?c.slice(a.end,b.start):c.slice(b.end,a.start)}function I(a){return a!==null&&a.length<=
+12&&!/[\u2014\u2013\u2022|]|page|p\u00e1g|seite|sec|part/i.test(a)}function T(a){var b=[];a.forEach((f,g)=>{(f=z(f))&&b.push(Object.assign({pos:g},G(f)))});if(!b.length||b.some(f=>f.toks.length===0))return null;var c=Math.min(...b.map(f=>f.toks.length)),d=b.length===1?[1]:[1,-1];for(let f of["right","left"])for(let g=0;g<c;g++){let k=b.map(l=>l.toks[A(l.toks,f,g)]);if(!k.every(l=>l.kind===k[0].kind&&l.nu===k[0].nu))continue;let h=k.map((l,n)=>l.value-(b[n].pos+1));if(!h.every(l=>l===h[0]))continue;
+let m=h[0];if(b.length===1&&m!==0)continue;if(b.length===1){var e=A(b[0].toks,f,g);let l=b[0].toks[e-1],n=b[0].toks[e+1];if(l&&l.value===1&&(!n||n.value!==1)&&I(H(l,b[0].toks[e])))continue}c=0;e=null;for(let l of d){if(!b.every(q=>{var p=A(q.toks,f,g)+l;return(q=q.toks[p])&&q.value===a.length+m}))continue;let n=b.map(q=>{var p=A(q.toks,f,g);return H(q.toks[p],q.toks[p+l])});if(n.every(q=>q!==null&&q===n[0])&&I(n[0])){c=l;e=n[0];break}}return{align:f,r:g,totalRel:c,k:m,sep:e,kind:k[0].kind,nu:k[0].nu||
+null}}return null}function U(a){var b=u(),c=b.length+a.k,d=0;b.forEach((e,f)=>{e=z(e);if(!e)return;({toks:e}=G(e));var g=A(e,a.align,a.r);if(e[g]){f=[[e[g],f+1+a.k]];a.totalRel&&e[g+a.totalRel]&&f.push([e[g+a.totalRel],c]);f.sort((k,h)=>h[0].start-k[0].start);for(let [k,h]of f)f=k.node.nodeValue,e=f.slice(0,k.start),g=k.kind==="roman"?Q(h,k.upper):(new Intl.NumberFormat("en-u-nu-"+k.nu,{useGrouping:!1})).format(h),e=e+g+f.slice(k.end),e!==f&&(k.node.nodeValue=e,d++)}});return d}function V(a){return a.tHead?
+a.tHead:(a=(a=a.tBodies[0])&&a.rows[0])&&Array.from(a.cells).every(b=>b.tagName==="TH")?a:null}function W(a){for(var b=0;b<8&&a;b++){if(a.tagName==="TABLE")return(b=a.tBodies[0])&&b.rows.length>1?{kind:"table",table:a,body:b}:null;if(a.children.length>1){b=a.firstElementChild.getBoundingClientRect();if(a.lastElementChild.getBoundingClientRect().top>=b.bottom-4)return{kind:"container",el:a};if(Array.from(a.children).some(c=>{if(c.children.length<=1)return!1;var d=c.firstElementChild.getBoundingClientRect();
+return c.lastElementChild.getBoundingClientRect().top>=d.bottom-4}))return{kind:"multicol",el:a};break}a=a.firstElementChild}return null}function B(a,b,c){for(var d=[];b&&b!==a;b=b.parentElement)d.unshift(b);if(!d.length)return{top:c,inner:c};b=a=null;for(let e of d)d=e.cloneNode(!1),d.removeAttribute("id"),a?b.appendChild(d):(a=d,c.insertBefore(d,c.firstChild)),b=d;return{top:a,inner:b}}function w(a){return a?X.test(a.tagName)?!0:a.children.length<=3&&a.querySelector("h1, h2, h3, h4, h5, h6")?a.getBoundingClientRect().height<=
+64:!1:!1}function Y(a,b,c,d){var e=0;for(let g=0;g<2E3&&!t(c)&&a.children.length>0;g++){let k=a.lastElementChild,h=a.children.length===1;var f;(f=h)||(f=c,f=(k.getBoundingClientRect().top-f.getBoundingClientRect().top)/f.clientHeight<.85);if(f){f=J(a,k,b,c);if(f.m){e+=f.m;if(d&&f.kind)for(let m of f.kind.split("+"))d.add(m);continue}if(h)break}b.insertBefore(k,b.firstChild);e++;for(d&&d.add("nested");a.children.length>1&&w(a.lastElementChild);)b.insertBefore(a.lastElementChild,b.firstChild),e++}return e}
+function J(a,b,c,d){d=d||a;var e=W(b);if(!e)return{m:0};if(e.kind==="table"){var f=V(e.table),g=f&&f.parentElement===e.body?2:1;let {top:n,inner:q}=B(a,e.table.parentElement,c);var k=e.table.cloneNode(!1);k.removeAttribute("id");e.table.tHead&&k.appendChild(e.table.tHead.cloneNode(!0));b=e.body.cloneNode(!1);var h=null;f&&f.parentElement===e.body&&(h=f.cloneNode(!0),b.appendChild(h));k.appendChild(b);for(f=0;!t(d)&&e.body.rows.length>g;)b.insertBefore(e.body.rows[e.body.rows.length-1],h?h.nextSibling:
+b.firstChild),f++;if(f&&(t(d)||a.children.length===1))return q.insertBefore(k,q.firstChild),{m:f,kind:"table-rows"};if(f)for(d=h?1:0;b.rows.length>d;)e.body.appendChild(b.rows[d]);n!==c&&n.remove();return{m:0}}if(e.kind==="multicol"){b=Array.from(e.el.children);let {top:n,inner:q}=B(a,e.el,c);e=b.map(p=>{p=p.cloneNode(!1);p.removeAttribute("id");q.appendChild(p);return p});g=0;a=a.children.length===1||Array.from(a.children).slice(0,-1).every(w);for(k=0;k<2E3&&!t(d);k++){h=-1;f=-Infinity;for(let p=
+0;p<b.length;p++){if(b[p].children.length<=(a?1:0))continue;let K=b[p].lastElementChild.getBoundingClientRect().bottom;K>f&&(f=K,h=p)}if(h<0)break;f=b[h];h=e[h];h.insertBefore(f.lastElementChild,h.firstChild);for(g++;f.children.length>0&&w(f.lastElementChild);)h.insertBefore(f.lastElementChild,h.firstChild),g++}k=b.some(p=>p.children.length>0);if(g&&k&&(t(d)||a))return{m:g,kind:"multicol"};if(g)for(d=0;d<b.length;d++)for(;e[d].firstElementChild;)b[d].appendChild(e[d].firstElementChild);n!==c&&n.remove();
+return{m:0}}var {top:m,inner:l}=B(a,e.el,c);g=new Set;b=Y(e.el,l,d,g);a=a.children.length===1||Array.from(a.children).slice(0,-1).every(w);if(b&&(t(d)||a))return e.el.tagName==="OL"&&(c=parseInt(e.el.getAttribute("start")||"1",10),l.setAttribute("start",String(c+e.el.children.length))),c=g.size?Array.from(g).join("+"):"nested",{m:b,kind:c};if(b)for(;l.firstElementChild;)e.el.appendChild(l.firstElementChild);m!==c&&m.remove();return{m:0}}function Z(a){var b=v(a),c=a.cloneNode(!1);c.removeAttribute("id");
+c.setAttribute("data-paginated","true");var d=b.cloneNode(!1);d.removeAttribute("id");c.appendChild(d);var e=z(a);e&&c.appendChild(e.cloneNode(!0));a.parentNode.insertBefore(c,a.nextSibling);a=0;e=new Set;for(let f=0;f<2E3&&!t(b)&&b.lastElementChild;f++){let g=b.lastElementChild,k=b.children.length===1||Array.from(b.children).slice(0,-1).every(w);if(k||(g.getBoundingClientRect().top-b.getBoundingClientRect().top)/b.clientHeight<.85){let h=J(b,g,d,b);if(h.m){a+=h.m;for(let m of h.kind.split("+"))e.add(m);
+continue}if(k)break}d.insertBefore(g,d.firstChild);a++;for(e.add("blocks");b.children.length>1&&w(b.lastElementChild);)d.insertBefore(b.lastElementChild,d.firstChild),a++}return a===0||d.childNodes.length===0?(c.remove(),{split:!1,kind:"unsplittable"}):{split:!0,kind:Array.from(e).join("+"),stillOverflowsPx:b.scrollHeight-b.clientHeight}}function L(a,b){var c=v(a);if(!c)return 0;for(var d=0;F(c)<.6;){let f=u()[b+1];var e=a;if(!(e&&f&&e.parentNode===f.parentNode&&e.getAttribute("class")===f.getAttribute("class")&&
+!!z(e)===!!z(f)&&v(e)&&v(f)))break;for(e=v(f);e.firstChild;)c.appendChild(e.firstChild);f.remove();d++}return d}function C(a){var b=v(a);if(!b||b.scrollHeight-b.clientHeight>165)return!1;var c=r.defaultView||window,d=c.getComputedStyle(a),e=a.style.paddingTop,f=a.style.paddingBottom,g=b.style.lineHeight,k=Array.from(b.children).slice(1),h=k.map(l=>l.style.marginTop);parseFloat(d.paddingTop)>46&&(a.style.paddingTop="12mm");parseFloat(d.paddingBottom)>31&&(a.style.paddingBottom="8mm");k.forEach(l=>
+{!w(l.previousElementSibling)&&parseFloat(c.getComputedStyle(l).marginTop)>10&&(l.style.marginTop="10px")});if(t(b))return!0;d=Array.from(b.querySelectorAll("th, td"));var m=d.map(l=>[l.style.paddingTop,l.style.paddingBottom]);b.style.lineHeight="1.32";d.forEach(l=>{var n=c.getComputedStyle(l);parseFloat(n.paddingTop)>4&&(l.style.paddingTop="4px");parseFloat(n.paddingBottom)>4&&(l.style.paddingBottom="4px")});if(t(b))return!0;b.style.lineHeight=g;d.forEach((l,n)=>{l.style.paddingTop=m[n][0];l.style.paddingBottom=
+m[n][1]});a.style.paddingTop=e;a.style.paddingBottom=f;k.forEach((l,n)=>{l.style.marginTop=h[n]});return!1}async function D(){r.fonts&&r.fonts.ready&&await r.fonts.ready;await Promise.all(Array.from(r.images).map(a=>a.complete?null:new Promise(b=>{a.onload=a.onerror=b})))}function aa(){var a=0;for(let b of Array.from(r.querySelectorAll(".page-content"))){let c=b.clientWidth;if(c)for(let d of Array.from(b.querySelectorAll("table"))){let e=!1,f=()=>d.getBoundingClientRect().width>c+1||d.scrollWidth>
+c+1,g=()=>{var k=Array.from(d.querySelectorAll("th"));return k.length<3||!k.some(h=>(r.defaultView||window).getComputedStyle(h).whiteSpace==="nowrap")?!1:Array.from(d.rows[0]?d.rows[0].cells:[]).some(h=>h.getBoundingClientRect().width<130&&h.innerText.trim().length>20)};if(f()||g())d.querySelectorAll("th").forEach(k=>{k.style.whiteSpace="normal"}),e=!0;f()&&(d.querySelectorAll("td").forEach(k=>{(r.defaultView||window).getComputedStyle(k).whiteSpace==="nowrap"&&k.innerText.trim().length>12&&(k.style.whiteSpace=
+"normal")}),e=!0);f()&&(d.style.width="100%",d.style.tableLayout="fixed",d.querySelectorAll("th, td").forEach(k=>{k.style.overflowWrap="break-word";k.style.wordBreak="break-word"}),e=!0);e&&a++}}return a}async function M(a){r=a||document;await D();a=aa();var b=u();a={pagesBefore:b.length,splits:[],merged:0,tablesFitted:a,unsplittable:0,scheme:null,footersRewritten:0};if(!b.length)return a;b=T(b);a.scheme=b;var c=0;for(let f=0;f<u().length&&c<60;f++){let g=u()[f],k=v(g);if(!k)continue;t(k)&&F(k)<.6&&
+(a.merged+=L(g,f));if(t(k))continue;if(f===u().length-1&&C(g)){a.squeezed=(a.squeezed||0)+1;continue}var d=Z(g);if(d.split){c++;a.splits.push({page:f+1,kind:d.kind});if(d=u()[f+1])a.merged+=L(d,f+1);!t(k)&&C(g)&&(a.squeezed=(a.squeezed||0)+1)}else C(g)?a.squeezed=(a.squeezed||0)+1:a.unsplittable++}var e=u();e.forEach((f,g)=>{g===e.length-1?(f.style.breakAfter="auto",f.style.pageBreakAfter="auto"):(f.style.removeProperty("break-after"),f.style.removeProperty("page-break-after"))});a.pagesAfter=e.length;
+(c||a.merged)&&b&&(a.footersRewritten=U(b));return a}function N(a){for(let b of Array.from(a||[])){if(b.type===CSSRule.MEDIA_RULE){a=b.media.mediaText;let c=a.split(",").map(d=>{d=d.trim();return/^(only\s+)?print\b/i.test(d)?d.replace(/^(only\s+)?print/i,"all"):/^(only\s+)?screen\b/i.test(d)||/^not\s+print\b/i.test(d)?"not all":d}).join(", ");c!==a&&(b.media.mediaText=c)}b.cssRules&&N(b.cssRules)}}function ba(a){for(let b of Array.from(a.styleSheets)){let c;try{c=b.cssRules}catch(d){continue}N(c)}}
+async function ca(a=300,b=2E3){r=document;await D();await new Promise(c=>{function d(){clearTimeout(e);clearTimeout(f);g.disconnect();c()}var e=setTimeout(d,a),f=setTimeout(d,b),g=new MutationObserver(()=>{clearTimeout(e);e=setTimeout(d,a)});g.observe(document.documentElement,{subtree:!0,attributes:!0,attributeFilter:["src","style"]})});await D()}function da(a){r=document;var b=u();if(!b.length)return!1;var c=b[0].parentNode;if(!b.every(f=>f.parentNode===c))return!1;a=Array.from(a.querySelectorAll(".page")).filter(E);
+if(!a.length)return!1;var d=b[b.length-1].nextSibling,e=document.createDocumentFragment();for(let f of a)e.appendChild(document.importNode(f,!0));b.forEach(f=>f.remove());c.insertBefore(e,d);return!0}function ea(a){var b=a.querySelector('style[data-bard-print-reset="true"]');b||(b=a.createElement("style"),b.setAttribute("data-bard-injected","true"),b.setAttribute("data-bard-print-reset","true"),b.textContent=":where(table) { font-size: inherit; line-height: inherit; font-weight: inherit; font-style: inherit; font-variant: inherit; } :where(.page) { width: 210mm; height: 297mm; } @media print { html, body { padding: 0 !important; margin: 0 !important; border: none !important; background: none !important; } .page { margin: 0 !important; border: none !important; break-after: page; page-break-after: always; } .page:last-of-type { break-after: auto !important; page-break-after: auto !important; } }",
+(a.head||a.documentElement).appendChild(b))}function O(a){var b=Array.from(a.querySelectorAll("style")).map(e=>e.textContent||"").join("\n").match(/@page\s*\{[^}]*\bsize\s*:\s*([^;!}]+)/i);if(b){var c=b[1].trim().replace(/\s+/g," "),d=b="";/^(?:a4\s+)?landscape$/i.test(c)?(b="297mm",d="210mm"):/^(?:a4\s+)?portrait$/i.test(c)||/^a4$/i.test(c)?(b="210mm",d="297mm"):/^letter\s+landscape$/i.test(c)?(b="11in",d="8.5in"):/^letter(?:\s+portrait)?$/i.test(c)?(b="8.5in",d="11in"):(c=c.split(" "),c.length===
+2&&/^[\d.]+(mm|cm|in|pt|px)$/i.test(c[0])&&/^[\d.]+(mm|cm|in|pt|px)$/i.test(c[1])&&(b=c[0],d=c[1]));b&&d&&(c=a.querySelector('style[data-bard-page-size-sync="true"]'),c||(c=a.createElement("style"),c.setAttribute("data-bard-injected","true"),c.setAttribute("data-bard-page-size-sync","true"),(a.head||a.documentElement).appendChild(c)),c.textContent=`.page { width: ${b} !important; height: ${d} !important; }`)}}async function fa(){ea(document);O(document);var a=document.createElement("iframe");a.setAttribute("aria-hidden",
+"true");a.setAttribute("tabindex","-1");a.style.cssText="position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;visibility:hidden;pointer-events:none;";document.body.appendChild(a);try{let b=null;try{b=a.contentDocument}catch(h){b=null}if(!b){let h=performance.now(),m=await M(document);m.ms=Math.round(performance.now()-h);m.measuredInFrame=!1;m.applied=!!(m.splits.length||m.merged||m.squeezed||m.tablesFitted);return m}let c=document.documentElement.cloneNode(!0);c.querySelectorAll("script").forEach(h=>
+h.remove());c.removeAttribute("data-bard-pagination-done");b.replaceChild(b.adoptNode(c),b.documentElement);let d=Array.from(b.querySelectorAll('link[rel="stylesheet"]'));await Promise.all(d.map(h=>h.sheet?Promise.resolve():new Promise(m=>{h.addEventListener("load",m,{once:!0});h.addEventListener("error",m,{once:!0});setTimeout(m,1500)})));ba(b);O(b);let e=b.querySelector(".page");if(e&&b.defaultView){let h=b.defaultView.getComputedStyle(e),m=Math.round(parseFloat(h.width))||794,l=Math.round(parseFloat(h.height))||
+1123;m>100&&l>100&&(a.style.width=m+"px",a.style.height=l+"px")}let f=performance.now(),g=await M(b);g.ms=Math.round(performance.now()-f);g.measuredInFrame=!0;(g.splits.length||g.merged||g.squeezed||g.tablesFitted)&&da(b)&&(g.applied=!0);r=document;let k=u();k.forEach((h,m)=>{m===k.length-1?(h.style.breakAfter="auto",h.style.pageBreakAfter="auto"):(h.style.removeProperty("break-after"),h.style.removeProperty("page-break-after"))});return g}finally{a.remove(),r=document}}async function P(){var a=document.documentElement;
+try{if(r=document,u().length){await ca();var b=await fa(),c={};for(let e of b.splits)for(let f of e.kind.split("+"))c[f]=(c[f]||0)+1;b.merged&&(c["underflow-merge"]=b.merged);var d={pagesBefore:b.pagesBefore,pagesAfter:b.pagesAfter===void 0?b.pagesBefore:b.pagesAfter,splits:b.splits.length,kinds:c,unsplittable:b.unsplittable,footerScheme:!!b.scheme,footersRewritten:b.footersRewritten,applied:!!b.applied,measuredInFrame:!!b.measuredInFrame,ms:b.ms};window.__bardPagePaginatorReport=d;console.info("[bard-page-paginator]",
+JSON.stringify(d));a.setAttribute("data-bard-pagination-done","1")}else a.setAttribute("data-bard-pagination-done","skipped")}catch(e){console.error("[bard-page-paginator] failed",e),a.setAttribute("data-bard-pagination-done","error")}}if(!window.__bardPagePaginatorStarted){window.__bardPagePaginatorStarted=!0;var r=document,X=/^H[1-6]$/,y="latn arab arabext beng deva fullwide gujr guru khmr knda laoo mlym mymr orya tamldec telu thai tibt hanidec".split(" "),x=new Map;for(let a of y){let b;try{b=
+new Intl.NumberFormat("en-u-nu-"+a,{useGrouping:!1})}catch(c){continue}for(y=0;y<=9;y++){let c=b.format(y);[...c].length!==1||x.has(c)||x.set(c,{nu:a,v:y})}}var S=/^(m{0,3})(cm|cd|d?c{0,3})(xc|xl|l?x{0,3})(ix|iv|v?i{0,3})$/i;document.readyState==="complete"?P():window.addEventListener("load",P,{once:!0})}})();
+</script><script data-bard-injected="true">
+(function() {
+  async function fetchFifeImageBlobUsingAlr(urlString) {
+    if (urlString.startsWith('blob:') || urlString.startsWith('data:')) {
+      throw new Error('Input URL is already a blob or data URL.');
+    }
+    var url = new URL(urlString, window.location.href);
+    url.searchParams.set('alr', 'yes');
+    for (var i = 0; i < 5; i++) {
+      var response = await fetch(url.toString(), {credentials: 'include'});
+      if (!response.ok) {
+        throw new Error('Fetch received not OK response: ' + response.status);
+      }
+      var contentType = response.headers.get('content-type');
+      if (!contentType || !contentType.startsWith('text/plain')) {
+        var blob = await response.blob();
+        if (blob.size > 0 && blob.type.startsWith('image/')) {
+          return blob;
+        }
+        throw new Error('Fetched blob is not a valid image.');
+      }
+      url = new URL(await response.text());
+    }
+    throw new Error('Exceeded maximum number of redirects.');
+  }
+
+  async function updateImageSourcesUsingAlr() {
+    var imgs = Array.from(document.querySelectorAll('img'));
+    await Promise.all(imgs.map(async function(img) {
+      if (img.src && img.src.includes('googleusercontent')) {
+        try {
+          var blob = await fetchFifeImageBlobUsingAlr(img.src);
+          img.src = URL.createObjectURL(blob);
+        } catch (e) {}
+      }
+    }));
+
+    var elements = document.querySelectorAll('[style*="googleusercontent"]');
+    var urlRegex = /url\((['"]?)(https?:\/\/.*?googleusercontent.*?)\1\)/;
+    await Promise.all(Array.from(elements).map(async function(el) {
+      var bg = el.style.backgroundImage;
+      var match = bg ? bg.match(urlRegex) : null;
+      if (match && match[2]) {
+        try {
+          var blob = await fetchFifeImageBlobUsingAlr(match[2]);
+          var blobUrl = URL.createObjectURL(blob);
+          el.style.backgroundImage = bg.replace(match[2], blobUrl);
+        } catch (e) {}
+      }
+    }));
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', updateImageSourcesUsingAlr);
+  } else {
+    updateImageSourcesUsingAlr();
+  }
+})();
+</script></body></html>

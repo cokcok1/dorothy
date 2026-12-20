@@ -1,0 +1,706 @@
+<!DOCTYPE html><html lang="zh-Hant"><head>
+<meta charset="UTF-8">
+<title>每日箴言</title>
+<style>
+    @page { size: 210mm 297mm; margin: 0; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    html { background-color: #ffffff; }
+    @media (prefers-color-scheme: dark) {
+        html { background-color: #1f1f1f; }
+    }
+    body {
+        padding: 24px 0;
+        margin: 0 auto;
+        max-width: 1160px !important;
+        border: none !important;
+        background: transparent !important;
+        font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Heiti TC", sans-serif;
+        color: #1f1f1f;
+        font-size: 11pt;
+        line-height: 1.5;
+    }
+    .page {
+        width: 210mm;
+        height: 297mm;
+        margin: 0 auto 12px auto;
+        padding: 18mm 18mm 12mm 18mm;
+        background-color: #fcf8eb;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+    }
+    @media screen and (max-width: 600px) {
+        body {
+            padding: 16px 0;
+        }
+        .page {
+            width: 100%;
+            margin: 0 auto 8px auto;
+            border: none;
+            padding: 12px 20px;
+        }
+    }
+    .page-content {
+        flex: 1 1 0;
+        min-height: 0;
+        overflow: hidden;
+    }
+    .page-content > * + * {
+        margin-top: 20px;
+    }
+    .page-content > :is(h1, h2, h3, h4) + * {
+        margin-top: 8px;
+    }
+    .page-footer {
+        flex-shrink: 0;
+        margin-top: auto;
+        padding-top: 4mm;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 8.5pt;
+        color: #64748b;
+    }
+    @media print {
+        *, *::before, *::after {
+            box-shadow: none !important;
+            text-shadow: none !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        body { padding: 0; background: none; }
+        .page {
+            margin: 0;
+            border: none;
+            break-after: page;
+            page-break-after: always;
+        }
+        .page:last-child { break-after: auto; page-break-after: auto; }
+    }
+    [contenteditable]:focus { outline: none; }
+
+    /* 自訂排版樣式 */
+    .lesson-header {
+        border-bottom: 1.5px solid #333333;
+        padding-bottom: 6px;
+        margin-bottom: 12px;
+    }
+    .book-label {
+        font-size: 10pt;
+        color: #555555;
+        letter-spacing: 0.15em;
+        margin-bottom: 4px;
+    }
+    h1.lesson-title {
+        font-size: 20pt;
+        font-weight: bold;
+        color: #111111;
+        margin: 0;
+    }
+    h2 {
+        font-size: 14pt;
+        font-weight: bold;
+        color: #111111;
+        margin: 0;
+        border-bottom: 1px solid #333333;
+        padding-bottom: 4px;
+    }
+    h3 {
+        font-size: 12pt;
+        font-weight: bold;
+        color: #111111;
+        margin: 0;
+    }
+    p {
+        margin: 0;
+        text-align: justify;
+    }
+    .indent {
+        text-indent: 2em;
+    }
+
+    /* 經文表格樣式（四欄式） */
+    .scripture-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid #222222;
+        font-size: 10pt;
+        line-height: 1.45;
+        overflow-wrap: break-word;
+    }
+    .scripture-table thead th {
+        background-color: #f3ecda;
+        border: 1px solid #222222;
+        padding: 5px 6px;
+        font-weight: bold;
+        text-align: center;
+        font-size: 9.5pt;
+    }
+    .scripture-table td {
+        border: 1px solid #222222;
+        padding: 5px 7px;
+        vertical-align: top;
+    }
+    .col-num {
+        width: 7mm;
+        text-align: center;
+    }
+    .col-letter {
+        width: 7mm;
+        text-align: center;
+    }
+    .col-ref {
+        width: 24mm;
+        white-space: nowrap;
+    }
+    .col-text {
+        width: auto;
+    }
+
+    /* 問題與書寫橫線 */
+    .question {
+        margin-top: 14px;
+    }
+    .sub-q {
+        padding-left: 1.5em;
+        margin-top: 8px;
+    }
+    .write-line {
+        border-bottom: 1px solid #555555;
+        height: 9mm;
+        width: 100%;
+        margin-bottom: 2px;
+    }
+    .think-prompt {
+        font-weight: bold;
+        margin-top: 12px;
+        margin-bottom: 4px;
+    }
+
+    /* 金句表格 */
+    .memory-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid #222222;
+        font-size: 10pt;
+        overflow-wrap: break-word;
+    }
+    .memory-table thead th {
+        background-color: #f3ecda;
+        border: 1px solid #222222;
+        padding: 6px 8px;
+        font-weight: bold;
+        text-align: center;
+        font-size: 9.5pt;
+    }
+    .memory-table td {
+        border: 1px solid #222222;
+        padding: 7px 9px;
+        vertical-align: top;
+    }
+    .mem-day {
+        width: 18mm;
+        font-weight: bold;
+        white-space: nowrap;
+    }
+    .mem-ref {
+        width: 24mm;
+        white-space: nowrap;
+    }
+
+    /* 釋經部分 */
+    .notes-item {
+        margin-top: 10px;
+        padding-left: 1.5em;
+        text-indent: -1.5em;
+    }
+</style>
+<style data-bard-injected="true">
+@media screen {
+    html {
+        background-color: #ffffff;
+    }
+    body {
+        padding: 8px 0 24px 0;
+    }
+}
+@media screen and (prefers-color-scheme: dark) {
+    html {
+        background-color: #1f1f1f;
+    }
+}
+@media screen and (max-width: 600px) {
+    body {
+        padding: 4px 0 16px 0;
+        margin: 0 auto;
+    }
+}
+</style></head>
+<body>
+<div contenteditable="true">
+<section class="page">
+  <div class="page-content">
+
+    <div class="lesson-header">
+      <div class="book-label">每日箴言</div>
+      <h1 class="lesson-title">十九　愛與人生</h1>
+    </div>
+
+    <!-- 引言 -->
+    <p class="indent">著名心理學家馬斯勞 (Maslow) 說，一個幸福與快樂的人生, 離不開安全感、愛與尊重, 其中最重要的, 也是與其他需要分不開的, 是愛。但是這世界卻是最缺乏愛的世界, 人與人之間, 甚至夫妻之間, 也常有隔膜, 更甚者, 不少夫妻都曾深受自己配偶傷害, 傷痕累累, 以致彼此存著恨意。我們今天最需要注意的, 不是需不需要愛的問題,乃是如何去愛, 怎樣才可以去愛這個問題。</p>
+
+    <!-- 1 經文表格 -->
+    <table class="scripture-table">
+      <thead>
+        <tr>
+          <th class="col-num">題</th>
+          <th class="col-letter">項</th>
+          <th class="col-ref">經節</th>
+          <th class="col-text">經文內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-num">1</td><td class="col-letter">a</td><td class="col-ref">箴三 12</td><td class="col-text">因為耶和華所愛的，他必責備，正如父親責備所喜愛的兒子。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴五 19</td><td class="col-text">她如可愛的鏖鹿，可喜的母鹿；願她的胸懷使你時時知足，她的愛情使你常常戀慕。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">c</td><td class="col-ref">箴十三 24</td><td class="col-text">不忍用杖打兒子的，是恨惡他；疼愛兒子的，隨時管教。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">d</td><td class="col-ref">箴十七 17</td><td class="col-text">朋友乃時常親愛，弟兄為患難而生。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="question">
+      <p>（１）愛與人際關係之建立是分不開的。下列經文告訴我們愛可以幫助我們建立什麼關係？請解釋。</p>
+      <div class="sub-q">（ａ）箴三 12<div class="write-line"></div></div>
+      <div class="sub-q">（ｂ）箴五 19<div class="write-line"></div></div>
+      <div class="sub-q">（ｃ）箴十三 24<div class="write-line"></div></div>
+      <div class="sub-q">（ｄ）箴十七 17<div class="write-line"></div></div>
+      <div class="think-prompt">請思想：你是否同意上述經文所說？為什麼？</div>
+    </div>
+
+    <div class="question">
+      <p>（２）有人說 , 「愛」基本上包括兩個英文字, 一個是 &#34;forgive&#34; (饒恕), 另一個是 &#34;give&#34; (付出)，你同意否？</p>
+      <div class="write-line"></div>
+    </div>
+
+    <!-- 3 經文表格 -->
+    <table class="scripture-table">
+      <thead>
+        <tr>
+          <th class="col-num">題</th>
+          <th class="col-letter">項</th>
+          <th class="col-ref">經節</th>
+          <th class="col-text">經文內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-num">3</td><td class="col-letter">a</td><td class="col-ref">箴十 12</td><td class="col-text">恨能挑啟爭端；愛能遮掩一切過錯。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴十七 9</td><td class="col-text">遮掩人過的，尋求人愛；屢次挑錯的，離間密友。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="question">
+      <p>（３）為什麼沒有饒恕便沒有愛？</p>
+      <div class="sub-q">（ａ）箴十 12<div class="write-line"></div></div>
+      <div class="sub-q">（ｂ）箴十七 9<div class="write-line"></div></div>
+      <div class="think-prompt">請思想：你是否同意上述經文所說？為什麼？</div>
+    </div>
+
+    <div class="question">
+      <p>（４）你覺得饒恕那些曾傷害自己的人容易嗎？為什麼？</p>
+      <div class="write-line"></div>
+    </div>
+
+    <!-- 5 經文表格 -->
+    <table class="scripture-table">
+      <thead>
+        <tr>
+          <th class="col-num">題</th>
+          <th class="col-letter">項</th>
+          <th class="col-ref">經節</th>
+          <th class="col-text">經文內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-num">5</td><td class="col-letter"></td><td class="col-ref">西三 13</td><td class="col-text">倘若這人與那人有嫌隙，總要彼此包容，彼此饒恕；主怎樣饒恕了你們，你們也要怎樣饒恕人。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter"></td><td class="col-ref">太五 43</td><td class="col-text">你們聽見有話說：「當愛你的鄰舍，恨你的仇敵。」</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter"></td><td class="col-ref">太五 44</td><td class="col-text">只是我告訴你們，要愛你們的仇敵，為那逼迫你們的禱告。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter"></td><td class="col-ref">太五 45</td><td class="col-text">這樣就可以作你們天父的兒子；因為他叫日頭照好人，也照歹人；降雨給義人，也給不義的人。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter"></td><td class="col-ref">太五 46</td><td class="col-text">你們若單愛那愛你們的人，有什麼賞賜呢？就是稅吏不也是這樣行嗎？</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter"></td><td class="col-ref">太五 47</td><td class="col-text">你們若單請你弟兄的安，比人有什麼長處呢？就是外邦人不也是這樣行嗎？</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter"></td><td class="col-ref">太五 48</td><td class="col-text">所以，你們要完全，象你們的天父完全一樣。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter"></td><td class="col-ref">太六 14</td><td class="col-text">你們饒恕人的過犯，你們的天父也必饒恕你們的過犯；</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter"></td><td class="col-ref">太六 15</td><td class="col-text">你們不饒恕人的過犯，你們的天父也必不饒恕你們的過犯；</td></tr>
+      </tbody>
+    </table>
+
+    <div class="question">
+      <p>（５）到底怎樣才可以無條件去饒恕那些曾傷害過我們的人？(參西三13；太五43－48；六14－15)</p>
+      <div class="write-line"></div>
+      <div class="write-line"></div>
+    </div>
+
+    <div class="question">
+      <p>（６）請分享一些你在饒恕方面的經歷或體驗 (失敗的或成功的)。你需要神在那方面幫助你？</p>
+      <div class="write-line"></div>
+      <div class="write-line"></div>
+      <div class="write-line"></div>
+      <div class="write-line"></div>
+    </div>
+
+    <!-- 7 經文表格 -->
+    <table class="scripture-table">
+      <thead>
+        <tr>
+          <th class="col-num">題</th>
+          <th class="col-letter">項</th>
+          <th class="col-ref">經節</th>
+          <th class="col-text">經文內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-num">7</td><td class="col-letter">a</td><td class="col-ref">箴十 12</td><td class="col-text">恨能挑啟爭端；愛能遮掩一切過錯。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴十六 6</td><td class="col-text">因憐憫誠實，罪孽得贖；敬畏耶和華的，遠離惡事。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴廿八 13</td><td class="col-text">遮掩自己罪過的，必不亨通；承認離棄罪過的，必蒙憐恤。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">c</td><td class="col-ref">箴十七 9</td><td class="col-text">遮掩人過的，尋求人愛；屢次挑錯的，離間密友。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">d</td><td class="col-ref">箴十九 11</td><td class="col-text">人有見識就不輕易發怒；寬恕人的過失便是自己的榮耀。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="question">
+      <p>（７）饒恕帶來什麼結果？</p>
+      <div class="sub-q">（ａ）箴十 12<div class="write-line"></div></div>
+      <div class="sub-q">（ｂ）箴十六 6；廿八13<div class="write-line"></div></div>
+      <div class="sub-q">（ｃ）箴十七 9<div class="write-line"></div></div>
+      <div class="sub-q">（ｄ）箴十九 11<div class="write-line"></div></div>
+      <div class="think-prompt">請思想：上述饒恕的結果有那些是你曾經歷過的？</div>
+    </div>
+
+    <!-- 8 經文表格 -->
+    <table class="scripture-table">
+      <thead>
+        <tr>
+          <th class="col-num">題</th>
+          <th class="col-letter">項</th>
+          <th class="col-ref">經節</th>
+          <th class="col-text">經文內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-num">8</td><td class="col-letter">a</td><td class="col-ref">箴三 3</td><td class="col-text">不可使慈愛、誠實離開你，要繫在你頸項上，刻在你心版上。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">a</td><td class="col-ref">箴三 4</td><td class="col-text">這樣，你必在神和世人眼前蒙恩寵，有聰明。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">a</td><td class="col-ref">箴廿一 21</td><td class="col-text">追求公義仁慈的，就尋得生命、公義，和尊榮。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴十一 17</td><td class="col-text">仁慈的人善待自己；殘忍的人擾害己身。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">c</td><td class="col-ref">箴十二 10</td><td class="col-text">義人顧惜他牲畜的命；惡人的憐憫也是殘忍。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">d</td><td class="col-ref">箴十四 21</td><td class="col-text">藐視鄰舍的，這人有罪；憐憫貧窮的，這人有福。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">e</td><td class="col-ref">箴十四 31</td><td class="col-text">欺壓貧寒的，是辱沒造他的主；憐憫窮乏的，乃是尊敬主。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">f</td><td class="col-ref">箴二十 28</td><td class="col-text">王因仁慈和誠實得以保全他的國位，也因仁慈立穩。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">g</td><td class="col-ref">箴廿一 13</td><td class="col-text">塞耳不聽窮人哀求的，他將來呼籲也不蒙應允。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">g</td><td class="col-ref">箴十九 17</td><td class="col-text">憐憫貧窮的，就是借給耶和華；他的善行，耶和華必償還。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="question">
+      <p>（８）愛與饒恕亦離不開憐憫的心 , 下列聖經如何勉勵信徒去憐憫人？請加解釋。</p>
+      <div class="sub-q">（ａ）箴三 3－4；廿一21<div class="write-line"></div></div>
+      <div class="sub-q">（ｂ）箴十一 17<div class="write-line"></div></div>
+      <div class="sub-q">（ｃ）箴十二 10<div class="write-line"></div></div>
+      <div class="sub-q">（ｄ）箴十四 21<div class="write-line"></div></div>
+      <div class="sub-q">（ｅ）箴十四 31<div class="write-line"></div></div>
+      <div class="sub-q">（ｆ）箴二十 28<div class="write-line"></div></div>
+      <div class="sub-q">（ｇ）箴廿一 13；十九17<div class="write-line"></div></div>
+      <div class="think-prompt">請思想：上述那一段經文是你感到最受用或是感受最深的？請分享。</div>
+    </div>
+
+    <!-- 9 經文表格 -->
+    <table class="scripture-table">
+      <thead>
+        <tr>
+          <th class="col-num">題</th>
+          <th class="col-letter">項</th>
+          <th class="col-ref">經節</th>
+          <th class="col-text">經文內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-num">9</td><td class="col-letter"></td><td class="col-ref">雅二 15</td><td class="col-text">若是弟兄或姐妹，赤身露體，又缺了日用的飲食；</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter"></td><td class="col-ref">雅二 16</td><td class="col-text">你們中間有人對他們說：「平平安安地去吧！願你們穿得暖，吃得飽」；卻不給他們身體所需用的，這有什麼益處呢？</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter"></td><td class="col-ref">雅二 17</td><td class="col-text">這樣，信心若沒有行為就是死的。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter"></td><td class="col-ref">箴十九 17</td><td class="col-text">憐憫貧窮的，就是借給耶和華；他的善行，耶和華必償還。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="question">
+      <p>（９）愛也是付出 (to give)。付出什麼？為何付出就是愛的表現？(參雅二15－17；箴十九17)</p>
+      <div class="write-line"></div>
+      <div class="write-line"></div>
+    </div>
+
+    <!-- 10 經文表格 -->
+    <table class="scripture-table">
+      <thead>
+        <tr>
+          <th class="col-num">題</th>
+          <th class="col-letter">項</th>
+          <th class="col-ref">經節</th>
+          <th class="col-text">經文內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-num">10</td><td class="col-letter">a</td><td class="col-ref">箴十七 8</td><td class="col-text">賄賂在饋送的人眼中看為寶玉，隨處運動都得順利。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴十八 16</td><td class="col-text">人的禮物為他開路，引他到高位的人面前。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">c</td><td class="col-ref">箴十九 6</td><td class="col-text">好施散的，有多人求他的恩情；愛送禮的，人都為他的朋友。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">d</td><td class="col-ref">箴廿一 14</td><td class="col-text">暗中送的禮物挽回怒氣；懷中搋的賄賂止息暴怒。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">e</td><td class="col-ref">箴廿二 9</td><td class="col-text">眼目慈善的，就必蒙福，因他將食物分給窮人。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">e</td><td class="col-ref">箴廿八 27</td><td class="col-text">周濟貧窮的，不致缺乏；佯為不見的，必多受咒詛。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="question">
+      <p>（１０）聖經告訴我們 , 「付出」的行動帶來什麼果效？有什麼「付出」是我們要避免的？為什麼？</p>
+      <div class="sub-q">（ａ）箴十七<div class="write-line"></div></div>
+      <div class="sub-q">（ｂ）箴十八 16<div class="write-line"></div></div>
+      <div class="sub-q">（ｃ）箴十九 6<div class="write-line"></div></div>
+      <div class="sub-q">（ｄ）箴廿一 14<div class="write-line"></div></div>
+      <div class="sub-q">（ｅ）箴廿二 9；廿八27<div class="write-line"></div></div>
+      <div class="think-prompt">請思想：上述付出的果效 , 你有否經歷過？請分享。</div>
+      <p style="margin-top: 4px;">你有否試過付出那些不應付出的？結果如何？</p>
+    </div>
+
+    <!-- 11 經文表格 -->
+    <table class="scripture-table">
+      <thead>
+        <tr>
+          <th class="col-num">題</th>
+          <th class="col-letter">項</th>
+          <th class="col-ref">經節</th>
+          <th class="col-text">經文內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-num">11</td><td class="col-letter">a</td><td class="col-ref">箴三 9</td><td class="col-text">你要以財物和一切初熟的土產尊榮耶和華。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">a</td><td class="col-ref">箴三 10</td><td class="col-text">這樣，你的倉房必充滿有餘；你的酒酢有新酒盈溢。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴三 27</td><td class="col-text">你手若有行善的力量，不可推辭，就當向那應得的人施行。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴三 28</td><td class="col-text">你那裡若有現成的，不可對鄰舍說：去吧，明天再來，我必給你。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">c</td><td class="col-ref">箴六 34</td><td class="col-text">因為人的嫉恨成了烈怒，報仇的時候決不留情。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">c</td><td class="col-ref">箴六 35</td><td class="col-text">什麼贖價，他都不顧；你雖送許多禮物，他也不肯干休。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">d</td><td class="col-ref">箴十一 24</td><td class="col-text">有施散的，卻更增添；有吝嗇過度的，反致窮乏。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">d</td><td class="col-ref">箴十一 25</td><td class="col-text">好施捨的，必得豐裕；滋潤人的，必得滋潤。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">d</td><td class="col-ref">箴十一 26</td><td class="col-text">屯糧不賣的，民必咒詛他；情願出賣的，心必為他祝福。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">e</td><td class="col-ref">箴十三 7</td><td class="col-text">假作富足的，卻一無所有；裝作窮乏的，卻廣有財物。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">f</td><td class="col-ref">箴十五 27</td><td class="col-text">貪戀財利的，擾害己家；恨惡賄賂的，必得存活。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">f</td><td class="col-ref">箴十七 23</td><td class="col-text">惡人暗中受賄賂，為要顛倒判斷。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">f</td><td class="col-ref">箴廿九 4</td><td class="col-text">王藉公平，使國堅定；索要賄賂，使國傾敗。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">g</td><td class="col-ref">箴廿二 16</td><td class="col-text">欺壓貧窮為要利己的，並送禮與富戶的，都必缺乏。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">h</td><td class="col-ref">箴廿五 21</td><td class="col-text">你的仇敵若餓了，就給他飯吃；若渴了，就給他水喝；</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">i</td><td class="col-ref">箴廿三 6</td><td class="col-text">不要吃惡眼人的飯，也不要貪他的美味；</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">i</td><td class="col-ref">箴廿三 7</td><td class="col-text">因為他心怎樣思量，他為人就是怎樣。他雖對你說，請吃，請喝，他的心卻與你相背。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">i</td><td class="col-ref">箴廿三 8</td><td class="col-text">你所吃的那點食物必吐出來；你所說的甘美言語也必落空。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="question">
+      <p>（１１）當我們付出的時候, 我們要注意些什麼原則？</p>
+      <div class="sub-q">（ａ）箴三 9－10<div class="write-line"></div></div>
+      <div class="sub-q">（ｂ）箴三 27－28<div class="write-line"></div></div>
+      <div class="sub-q">（ｃ）箴六 34－35<div class="write-line"></div></div>
+      <div class="sub-q">（ｄ）箴十一 24－26<div class="write-line"></div></div>
+      <div class="sub-q">（ｅ）箴十三 7<div class="write-line"></div></div>
+      <div class="sub-q">（ｆ）箴十五 27；十七23；廿九4<div class="write-line"></div></div>
+      <div class="sub-q">（ｇ）箴廿二 16<div class="write-line"></div></div>
+      <div class="sub-q">（ｈ）箴廿五 21<div class="write-line"></div></div>
+      <div class="sub-q">（ｉ）箴廿三 6－8<div class="write-line"></div><div class="write-line"></div><div class="write-line"></div></div>
+      <div class="think-prompt">請思想：以上那些原則是你忽略的？那些是你最受用的？請分享。</div>
+    </div>
+
+    <!-- 每日箴言（金句） -->
+    <h3>每日箴言 (金句)</h3>
+    <table class="memory-table">
+      <thead>
+        <tr>
+          <th class="mem-day">日期</th>
+          <th class="mem-ref">經節</th>
+          <th>金句內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="mem-day">第一日</td><td class="mem-ref">箴十七 17</td><td>朋友乃時常親愛, 弟兄為患難而生。</td></tr>
+        <tr><td class="mem-day">第二日</td><td class="mem-ref">箴十 12</td><td>恨能挑啟爭端；愛能遮掩一切過錯。</td></tr>
+        <tr><td class="mem-day">第三日</td><td class="mem-ref">箴十一 17</td><td>仁慈的人善待自己；殘忍的人擾害己身。</td></tr>
+        <tr><td class="mem-day">第四日</td><td class="mem-ref">箴十四 21</td><td>藐視鄰舍的, 這人有罪；憐憫貧窮的, 這人有福。</td></tr>
+        <tr><td class="mem-day">第五日</td><td class="mem-ref">箴十四 31</td><td>欺壓貧寒的, 是辱沒造他的主；憐憫窮乏的, 乃是尊敬主。</td></tr>
+        <tr><td class="mem-day">第六日</td><td class="mem-ref">箴廿一 13</td><td>塞耳不聽窮人哀求的, 他將來呼籲也不蒙應允。</td></tr>
+      </tbody>
+    </table>
+
+    <!-- 釋經講義 -->
+    <h2>（十九）愛與人生</h2>
+    <p class="indent">著名心理學家馬斯勞 (Maslow) 說，一個幸福與快樂的人生，離不開安全感、愛與尊重，其中最重要的，也是與其他需要分不開的，是愛。但是這世界卻是最缺乏愛的世界，人與人之間，甚至夫妻之間，也常有隔膜，更甚者，不少夫妻都曾深受自己配偶傷害，傷痕累累，以致彼此存著恨意。我們今天最需要注意的，不是需不需要愛的問題,乃是如何去愛，怎樣才可以去愛這個問題。</p>
+
+    <div class="notes-item">(１) 愛不是感受而已，不是「觸電般的感覺」而已，而是有行動的，這些行動包括：<br>
+      （ａ）耶和華的「愛」（aheb），是一較廣義之字，聖經通常用hesed一字形容。若從箴言內容看來，愛包括慈愛（mercy）：亦可翻譯為「憐憫」，就是去饒恕那些不值得饒恕的；也包括恩慈（grace）：賜恩典予那些不配領受的，不配被接納的也去接納。「責備」（yokih）一字更好的翻譯是「管教」：是積極、出於愛的，是為受管教者著想的，是向前看，為改正錯誤的，是有原則依循的，是有「打在兒身，痛在親心」之感的。懲罰式的責打則剛巧相反。<br>
+      （ｂ）這是指到男女相處（夫婦）方面而言的。一個人怎知道自己是在戀愛中？他如何證明自己真正愛對方？這段經文提出三個試驗：<br>
+      (i) 你喜歡她／他，深覺她／他是可愛的。沒有喜歡，便無法繼續發展到愛的關係。<br>
+      (ii) 你對她／他的愛是專一的（她的胸懷使你時時知足），不會再移情別戀。<br>
+      (iii) 互相戀慕關心，掛念對方的需要，找機會服侍對方。<br>
+      （ｃ）出於愛的杖打是管教，不是懲罰。（參 1ａ）<br>
+      （ｄ）「時常親愛」：願花時間去了解及滿足對方需要。十七 17則有「患難見真情」的意思。
+    </div>
+
+    <div class="notes-item">(３) 為什麼沒有饒恕便沒有愛？<br>
+      （ａ）原文中沒有「能」字。全句的意思是揭人瘡疤，挑人錯失，雞蛋裡挑骨頭的，是恨的表現。出於愛的，會既往不究，不火上加油，不揭人瘡疤（留意別人感受，不傷人自尊），不計較別人的過錯。<br>
+      （ｂ）這經文恰能解釋，為何挑啟爭端等於恨，遮掩過錯等於愛？因前者連密友也會被離間，後者則能吸引人與他交朋友。
+    </div>
+
+    <div class="notes-item">(５) 這些經文提供愛的能力來源。信徒能愛不值得愛的，接納不值得接納的，饒恕不值得饒恕的，秘訣是：<br>
+      （i）主給我們一個活的榜樣<br>
+      （ii）我們在主裡的經歷<br>
+      （iii）主給我們一絕對的標準，當然，不可少的還有聖靈的能力
+    </div>
+
+    <div class="notes-item">(７) 饒恕有無比威力，因它可帶來下列結果：<br>
+      （ａ）參３ａ<br>
+      （ｂ）「憐憫」希伯來文原為 hesed，意義參1a。為何hesed會帶來罪的得贖？太六14-15告訴我們，當我們願意饒恕時，我們必能從不饒恕之惡果、審判中釋放出來。試想，當我們不饒恕人的時候，我們快樂嗎？平安嗎？吃睡得好嗎？<br>
+      （ｃ）參３ｂ<br>
+      （ｄ）「有見識」原指「有分辨能力」，即按神標準分辨是與非，什麼回應是合宜的，什麼是不合宜的。為何寬恕人過乃是自己的榮耀？因這樣做使自己快樂，神會喜悅，別人亦會喜愛。
+    </div>
+
+    <div class="notes-item">(８) 愛離不開憐憫的心，下列經文這樣勉勵我們：<br>
+      （ａ）「慈愛」從 hesed一字而來，是神的屬性之一，解釋參１ａ。「誠實」亦可翻譯成「真理」（truth），到底這是指客觀的神的真理（標準）還是主觀的人的誠實？似乎兩者皆有可能，慈愛必須以神的道為標準，其次，有慈愛者很容易忽略神的原則，縱容了罪的滋長。明明見到別人做錯了，卻只字不提，甚至說對方沒有錯，這種對罪姑息的態度，並非神本意。所以神要我們將他的原則牢記，常常提醒自己。廿一21帶出一平衡態度，公義（真理）與慈愛（hesed）前者重理，後者重情，必須並存。<br>
+      （ｂ）以 hesed去待人的，其實是對自己好，因神及別人也會同樣待他；對人殘忍的也會被人以牙還牙，等於自己害自己。<br>
+      （ｃ）hesed的愛不獨對人，甚至對牲畜也是一樣（但這不等於不吃肉）；但不信的惡人因忽視神的標準，所以縱使他說是憐憫，其實也是殘忍的。<br>
+      （ｄ）「藐視」乃瞧不起人，看低別人，不尊重別人，甚至有「踩低」（踐踏）人的意思。神看這種「白鴿眼」（勢利）的行為為罪。但用 hesed對待窮人的，卻一定會蒙福（原有快樂的意思）。<br>
+      （ｅ）這節經文似乎是為解釋十四 21而寫的，為何藐視人等於罪？因為每個人都是神所造的，我們看不起人，豈不是看不起造他的主？這等於侮辱他了。<br>
+      （ｆ）hesed（及公義）的品格甚至可以幫助君王得保王位及國勢。<br>
+      （ｇ）為何不聽窮人哀求者他們的呼求也不蒙應允？可能是<br>
+      （i）神以其人之道還治其人之身，或是<br>
+      （ii）其他人以其人之道，還治其人之身<br>
+      十九 17闡明神看重hesed，甚至說以hesed待人者，就是借貸給他，他必償還。
+    </div>
+
+    <div class="notes-item">(９) 這段經文闡明了愛是有行動的，否則那愛是死的愛，愛不獨包括 to &#34;forgive&#34;，也包括 to &#34;give&#34;。</div>
+
+    <div class="notes-item">(１０) 愛就是付出, 但付出除了有果效外, 也是有原則的：<br>
+      （ａ）「賄賂」不一定有「不法行賄去犯罪」的意思，乃是「送禮」之意思，在送禮者及接收者眼中，仍是有效辦事的方法。（請注意，現在香港禁止什麼形式之送禮，但當時是法律所容許的。）<br>
+      （ｂ）這經文帶出一般人的現象。但請思想，信徒應否靠「擦鞋」、「拍馬屁」去往上爬。<br>
+      （ｃ）樂贈好施者自然多朋友，多人求他。<br>
+      （ｄ）送禮，付出代價還有另一大功效：就是止息別人的怒氣，消除仇怨。<br>
+      （ｅ）「眼目慈善」原為「有好的眼目」（好：道德、品格方面），和合本翻譯為「慈善」，可能是根據後半節經文：將食物分給窮人，正如主在太廿五 34－36所說的。廿八27再強調以行動付出愛（周濟窮窮）的重要性，裝作看不見窮人，塞住憐憫之心的，必多受咒詛！這是何等嚴厲的警告！
+    </div>
+
+    <div class="notes-item">(１１) 到底我們付出時要注意什麼原則？<br>
+      （ａ）「愛」的第一個行動是愛神，付出的第一個對象是我們的主，這是不容忽略的，也是我們能愛人的動力！「初熟」：優先的，最寶貴的，最好的。神一定祝福奉獻者。（參瑪三 10）<br>
+      （ｂ）「應得的」，指真正有需要的。門徒行善應有智慧，不是任何人都給。其次，行善須合時，別人的需要過了才給已無意義。同樣，安慰人、鼓勵人亦須在他們最有需要的時候進行。<br>
+      （ｃ）有些情形是送禮也無補於事的。六 32指到淫行（犯罪）來說：不獨不會因禮物止息怒氣，當事人對姦夫淫婦亦不會因他們送禮而息怒。對神而言，唯一得他饒恕的途徑，是憂傷痛悔的心。（參詩五一17）<br>
+      （ｄ）神的觀念與人的看法有時是相反的，人認為儲蓄愈多便愈富有，但神卻說，奉獻、施捨愈多便愈富有，為己存留愈多便愈貧窮。約翰衛斯里說：「我已用去的，已經失去了；我存下來的，亦將要失去；唯獨為主擺上的，我必永遠擁有。」（what I used has lost, what I save will be lost; but what I give for the Lord&#39;s sake will belong to me forever）<br>
+      （ｅ）這經文只是指出，世上有些看起來似乎是富足的人其實很貧窮，有些看起來是貧窮的人則其實富足。<br>
+      （ｆ）這些經文所載之「賄賂」，明顯是指非法、顛倒是非、不擇手段、圖謀己利的手段來說的，與貪污同類。<br>
+      （ｇ）神憎惡兩種行為，認為那會導致缺乏<br>
+      （i）在乞丐的盆中拿錢<br>
+      （ii）送禮給富戶<br>
+      （ｈ）不分彼此地付出、施與，甚至連仇敵也愛。<br>
+      （ｉ）對沒有誠意的人，聖經提醒我們千萬不要領他的情，所謂「嗟來之食」正是這個意思。
+    </div>
+
+  </div>
+  <footer class="page-footer">
+    <span>每日箴言</span>
+    <span>Page 1 of 1</span>
+  </footer>
+</section>
+</div>
+
+<script data-bard-injected="true" data-bard-page-paginator="true">'use strict';(function(){function E(a){return a.classList&&a.classList.contains("page")&&!(a.parentElement&&a.parentElement.closest(".page"))}function u(){return Array.from(r.querySelectorAll(".page")).filter(E)}function v(a){return a.querySelector(":scope > .page-content")}function t(a){return a.scrollHeight-a.clientHeight<=1}function F(a){return a&&a.children.length&&a.clientHeight?(a.lastElementChild.getBoundingClientRect().bottom-a.getBoundingClientRect().top)/a.clientHeight:0}function Q(a,b){var c=
+[[1E3,"m"],[900,"cm"],[500,"d"],[400,"cd"],[100,"c"],[90,"xc"],[50,"l"],[40,"xl"],[10,"x"],[9,"ix"],[5,"v"],[4,"iv"],[1,"i"]],d="";for(let [e,f]of c)for(;a>=e;)d+=f,a-=e;return b?d.toUpperCase():d}function R(a){var b=[];a=[...a];var c=0,d=0,e=[];for(var f of a)e.push(d),d+=f.length;for(e.push(d);c<a.length;)if(f=x.get(a[c])){d=c;for(var g=0;d<a.length&&x.get(a[d])&&x.get(a[d]).nu===f.nu;)g=g*10+x.get(a[d]).v,d++;b.push({start:e[c],end:e[d],value:g,kind:"dec",nu:f.nu});c=d}else if(!/[ivxlcdm]/i.test(a[c])||
+c!==0&&/\p{L}/u.test(a[c-1]))c++;else{for(g=c;g<a.length&&/[ivxlcdm]/i.test(a[g]);)g++;let h=a.slice(c,g).join("");if((g===a.length||!/\p{L}/u.test(a[g]))&&S.test(h)&&h.length>0){f=b;d=f.push;c=e[c];var k=e[g];let m={i:1,v:5,x:10,l:50,c:100,d:500,m:1E3},l=0,n=h.toLowerCase();for(let q=0;q<n.length;q++){let p=m[n[q]];l+=p<(m[n[q+1]]||0)?-p:p}d.call(f,{start:c,end:k,value:l,kind:"roman",upper:h===h.toUpperCase()})}c=g}return b}function z(a){return a.querySelector(":scope > .page-footer, :scope > footer")}
+function G(a){a=r.createTreeWalker(a,NodeFilter.SHOW_TEXT);for(var b=[],c="",d;d=a.nextNode();){let e=d.nodeValue,f=0;for(let g of R(e))c+=e.slice(f,g.start)+"#",f=g.end,b.push(Object.assign(g,{node:d}));c+=e.slice(f)}return{toks:b,skeleton:c.replace(/\s+/g," ").trim()}}function A(a,b,c){return b==="right"?a.length-1-c:c}function H(a,b){if(!b||b.node!==a.node)return null;var c=a.node.nodeValue;return a.start<b.start?c.slice(a.end,b.start):c.slice(b.end,a.start)}function I(a){return a!==null&&a.length<=
+12&&!/[\u2014\u2013\u2022|]|page|p\u00e1g|seite|sec|part/i.test(a)}function T(a){var b=[];a.forEach((f,g)=>{(f=z(f))&&b.push(Object.assign({pos:g},G(f)))});if(!b.length||b.some(f=>f.toks.length===0))return null;var c=Math.min(...b.map(f=>f.toks.length)),d=b.length===1?[1]:[1,-1];for(let f of["right","left"])for(let g=0;g<c;g++){let k=b.map(l=>l.toks[A(l.toks,f,g)]);if(!k.every(l=>l.kind===k[0].kind&&l.nu===k[0].nu))continue;let h=k.map((l,n)=>l.value-(b[n].pos+1));if(!h.every(l=>l===h[0]))continue;
+let m=h[0];if(b.length===1&&m!==0)continue;if(b.length===1){var e=A(b[0].toks,f,g);let l=b[0].toks[e-1],n=b[0].toks[e+1];if(l&&l.value===1&&(!n||n.value!==1)&&I(H(l,b[0].toks[e])))continue}c=0;e=null;for(let l of d){if(!b.every(q=>{var p=A(q.toks,f,g)+l;return(q=q.toks[p])&&q.value===a.length+m}))continue;let n=b.map(q=>{var p=A(q.toks,f,g);return H(q.toks[p],q.toks[p+l])});if(n.every(q=>q!==null&&q===n[0])&&I(n[0])){c=l;e=n[0];break}}return{align:f,r:g,totalRel:c,k:m,sep:e,kind:k[0].kind,nu:k[0].nu||
+null}}return null}function U(a){var b=u(),c=b.length+a.k,d=0;b.forEach((e,f)=>{e=z(e);if(!e)return;({toks:e}=G(e));var g=A(e,a.align,a.r);if(e[g]){f=[[e[g],f+1+a.k]];a.totalRel&&e[g+a.totalRel]&&f.push([e[g+a.totalRel],c]);f.sort((k,h)=>h[0].start-k[0].start);for(let [k,h]of f)f=k.node.nodeValue,e=f.slice(0,k.start),g=k.kind==="roman"?Q(h,k.upper):(new Intl.NumberFormat("en-u-nu-"+k.nu,{useGrouping:!1})).format(h),e=e+g+f.slice(k.end),e!==f&&(k.node.nodeValue=e,d++)}});return d}function V(a){return a.tHead?
+a.tHead:(a=(a=a.tBodies[0])&&a.rows[0])&&Array.from(a.cells).every(b=>b.tagName==="TH")?a:null}function W(a){for(var b=0;b<8&&a;b++){if(a.tagName==="TABLE")return(b=a.tBodies[0])&&b.rows.length>1?{kind:"table",table:a,body:b}:null;if(a.children.length>1){b=a.firstElementChild.getBoundingClientRect();if(a.lastElementChild.getBoundingClientRect().top>=b.bottom-4)return{kind:"container",el:a};if(Array.from(a.children).some(c=>{if(c.children.length<=1)return!1;var d=c.firstElementChild.getBoundingClientRect();
+return c.lastElementChild.getBoundingClientRect().top>=d.bottom-4}))return{kind:"multicol",el:a};break}a=a.firstElementChild}return null}function B(a,b,c){for(var d=[];b&&b!==a;b=b.parentElement)d.unshift(b);if(!d.length)return{top:c,inner:c};b=a=null;for(let e of d)d=e.cloneNode(!1),d.removeAttribute("id"),a?b.appendChild(d):(a=d,c.insertBefore(d,c.firstChild)),b=d;return{top:a,inner:b}}function w(a){return a?X.test(a.tagName)?!0:a.children.length<=3&&a.querySelector("h1, h2, h3, h4, h5, h6")?a.getBoundingClientRect().height<=
+64:!1:!1}function Y(a,b,c,d){var e=0;for(let g=0;g<2E3&&!t(c)&&a.children.length>0;g++){let k=a.lastElementChild,h=a.children.length===1;var f;(f=h)||(f=c,f=(k.getBoundingClientRect().top-f.getBoundingClientRect().top)/f.clientHeight<.85);if(f){f=J(a,k,b,c);if(f.m){e+=f.m;if(d&&f.kind)for(let m of f.kind.split("+"))d.add(m);continue}if(h)break}b.insertBefore(k,b.firstChild);e++;for(d&&d.add("nested");a.children.length>1&&w(a.lastElementChild);)b.insertBefore(a.lastElementChild,b.firstChild),e++}return e}
+function J(a,b,c,d){d=d||a;var e=W(b);if(!e)return{m:0};if(e.kind==="table"){var f=V(e.table),g=f&&f.parentElement===e.body?2:1;let {top:n,inner:q}=B(a,e.table.parentElement,c);var k=e.table.cloneNode(!1);k.removeAttribute("id");e.table.tHead&&k.appendChild(e.table.tHead.cloneNode(!0));b=e.body.cloneNode(!1);var h=null;f&&f.parentElement===e.body&&(h=f.cloneNode(!0),b.appendChild(h));k.appendChild(b);for(f=0;!t(d)&&e.body.rows.length>g;)b.insertBefore(e.body.rows[e.body.rows.length-1],h?h.nextSibling:
+b.firstChild),f++;if(f&&(t(d)||a.children.length===1))return q.insertBefore(k,q.firstChild),{m:f,kind:"table-rows"};if(f)for(d=h?1:0;b.rows.length>d;)e.body.appendChild(b.rows[d]);n!==c&&n.remove();return{m:0}}if(e.kind==="multicol"){b=Array.from(e.el.children);let {top:n,inner:q}=B(a,e.el,c);e=b.map(p=>{p=p.cloneNode(!1);p.removeAttribute("id");q.appendChild(p);return p});g=0;a=a.children.length===1||Array.from(a.children).slice(0,-1).every(w);for(k=0;k<2E3&&!t(d);k++){h=-1;f=-Infinity;for(let p=
+0;p<b.length;p++){if(b[p].children.length<=(a?1:0))continue;let K=b[p].lastElementChild.getBoundingClientRect().bottom;K>f&&(f=K,h=p)}if(h<0)break;f=b[h];h=e[h];h.insertBefore(f.lastElementChild,h.firstChild);for(g++;f.children.length>0&&w(f.lastElementChild);)h.insertBefore(f.lastElementChild,h.firstChild),g++}k=b.some(p=>p.children.length>0);if(g&&k&&(t(d)||a))return{m:g,kind:"multicol"};if(g)for(d=0;d<b.length;d++)for(;e[d].firstElementChild;)b[d].appendChild(e[d].firstElementChild);n!==c&&n.remove();
+return{m:0}}var {top:m,inner:l}=B(a,e.el,c);g=new Set;b=Y(e.el,l,d,g);a=a.children.length===1||Array.from(a.children).slice(0,-1).every(w);if(b&&(t(d)||a))return e.el.tagName==="OL"&&(c=parseInt(e.el.getAttribute("start")||"1",10),l.setAttribute("start",String(c+e.el.children.length))),c=g.size?Array.from(g).join("+"):"nested",{m:b,kind:c};if(b)for(;l.firstElementChild;)e.el.appendChild(l.firstElementChild);m!==c&&m.remove();return{m:0}}function Z(a){var b=v(a),c=a.cloneNode(!1);c.removeAttribute("id");
+c.setAttribute("data-paginated","true");var d=b.cloneNode(!1);d.removeAttribute("id");c.appendChild(d);var e=z(a);e&&c.appendChild(e.cloneNode(!0));a.parentNode.insertBefore(c,a.nextSibling);a=0;e=new Set;for(let f=0;f<2E3&&!t(b)&&b.lastElementChild;f++){let g=b.lastElementChild,k=b.children.length===1||Array.from(b.children).slice(0,-1).every(w);if(k||(g.getBoundingClientRect().top-b.getBoundingClientRect().top)/b.clientHeight<.85){let h=J(b,g,d,b);if(h.m){a+=h.m;for(let m of h.kind.split("+"))e.add(m);
+continue}if(k)break}d.insertBefore(g,d.firstChild);a++;for(e.add("blocks");b.children.length>1&&w(b.lastElementChild);)d.insertBefore(b.lastElementChild,d.firstChild),a++}return a===0||d.childNodes.length===0?(c.remove(),{split:!1,kind:"unsplittable"}):{split:!0,kind:Array.from(e).join("+"),stillOverflowsPx:b.scrollHeight-b.clientHeight}}function L(a,b){var c=v(a);if(!c)return 0;for(var d=0;F(c)<.6;){let f=u()[b+1];var e=a;if(!(e&&f&&e.parentNode===f.parentNode&&e.getAttribute("class")===f.getAttribute("class")&&
+!!z(e)===!!z(f)&&v(e)&&v(f)))break;for(e=v(f);e.firstChild;)c.appendChild(e.firstChild);f.remove();d++}return d}function C(a){var b=v(a);if(!b||b.scrollHeight-b.clientHeight>165)return!1;var c=r.defaultView||window,d=c.getComputedStyle(a),e=a.style.paddingTop,f=a.style.paddingBottom,g=b.style.lineHeight,k=Array.from(b.children).slice(1),h=k.map(l=>l.style.marginTop);parseFloat(d.paddingTop)>46&&(a.style.paddingTop="12mm");parseFloat(d.paddingBottom)>31&&(a.style.paddingBottom="8mm");k.forEach(l=>
+{!w(l.previousElementSibling)&&parseFloat(c.getComputedStyle(l).marginTop)>10&&(l.style.marginTop="10px")});if(t(b))return!0;d=Array.from(b.querySelectorAll("th, td"));var m=d.map(l=>[l.style.paddingTop,l.style.paddingBottom]);b.style.lineHeight="1.32";d.forEach(l=>{var n=c.getComputedStyle(l);parseFloat(n.paddingTop)>4&&(l.style.paddingTop="4px");parseFloat(n.paddingBottom)>4&&(l.style.paddingBottom="4px")});if(t(b))return!0;b.style.lineHeight=g;d.forEach((l,n)=>{l.style.paddingTop=m[n][0];l.style.paddingBottom=
+m[n][1]});a.style.paddingTop=e;a.style.paddingBottom=f;k.forEach((l,n)=>{l.style.marginTop=h[n]});return!1}async function D(){r.fonts&&r.fonts.ready&&await r.fonts.ready;await Promise.all(Array.from(r.images).map(a=>a.complete?null:new Promise(b=>{a.onload=a.onerror=b})))}function aa(){var a=0;for(let b of Array.from(r.querySelectorAll(".page-content"))){let c=b.clientWidth;if(c)for(let d of Array.from(b.querySelectorAll("table"))){let e=!1,f=()=>d.getBoundingClientRect().width>c+1||d.scrollWidth>
+c+1,g=()=>{var k=Array.from(d.querySelectorAll("th"));return k.length<3||!k.some(h=>(r.defaultView||window).getComputedStyle(h).whiteSpace==="nowrap")?!1:Array.from(d.rows[0]?d.rows[0].cells:[]).some(h=>h.getBoundingClientRect().width<130&&h.innerText.trim().length>20)};if(f()||g())d.querySelectorAll("th").forEach(k=>{k.style.whiteSpace="normal"}),e=!0;f()&&(d.querySelectorAll("td").forEach(k=>{(r.defaultView||window).getComputedStyle(k).whiteSpace==="nowrap"&&k.innerText.trim().length>12&&(k.style.whiteSpace=
+"normal")}),e=!0);f()&&(d.style.width="100%",d.style.tableLayout="fixed",d.querySelectorAll("th, td").forEach(k=>{k.style.overflowWrap="break-word";k.style.wordBreak="break-word"}),e=!0);e&&a++}}return a}async function M(a){r=a||document;await D();a=aa();var b=u();a={pagesBefore:b.length,splits:[],merged:0,tablesFitted:a,unsplittable:0,scheme:null,footersRewritten:0};if(!b.length)return a;b=T(b);a.scheme=b;var c=0;for(let f=0;f<u().length&&c<60;f++){let g=u()[f],k=v(g);if(!k)continue;t(k)&&F(k)<.6&&
+(a.merged+=L(g,f));if(t(k))continue;if(f===u().length-1&&C(g)){a.squeezed=(a.squeezed||0)+1;continue}var d=Z(g);if(d.split){c++;a.splits.push({page:f+1,kind:d.kind});if(d=u()[f+1])a.merged+=L(d,f+1);!t(k)&&C(g)&&(a.squeezed=(a.squeezed||0)+1)}else C(g)?a.squeezed=(a.squeezed||0)+1:a.unsplittable++}var e=u();e.forEach((f,g)=>{g===e.length-1?(f.style.breakAfter="auto",f.style.pageBreakAfter="auto"):(f.style.removeProperty("break-after"),f.style.removeProperty("page-break-after"))});a.pagesAfter=e.length;
+(c||a.merged)&&b&&(a.footersRewritten=U(b));return a}function N(a){for(let b of Array.from(a||[])){if(b.type===CSSRule.MEDIA_RULE){a=b.media.mediaText;let c=a.split(",").map(d=>{d=d.trim();return/^(only\s+)?print\b/i.test(d)?d.replace(/^(only\s+)?print/i,"all"):/^(only\s+)?screen\b/i.test(d)||/^not\s+print\b/i.test(d)?"not all":d}).join(", ");c!==a&&(b.media.mediaText=c)}b.cssRules&&N(b.cssRules)}}function ba(a){for(let b of Array.from(a.styleSheets)){let c;try{c=b.cssRules}catch(d){continue}N(c)}}
+async function ca(a=300,b=2E3){r=document;await D();await new Promise(c=>{function d(){clearTimeout(e);clearTimeout(f);g.disconnect();c()}var e=setTimeout(d,a),f=setTimeout(d,b),g=new MutationObserver(()=>{clearTimeout(e);e=setTimeout(d,a)});g.observe(document.documentElement,{subtree:!0,attributes:!0,attributeFilter:["src","style"]})});await D()}function da(a){r=document;var b=u();if(!b.length)return!1;var c=b[0].parentNode;if(!b.every(f=>f.parentNode===c))return!1;a=Array.from(a.querySelectorAll(".page")).filter(E);
+if(!a.length)return!1;var d=b[b.length-1].nextSibling,e=document.createDocumentFragment();for(let f of a)e.appendChild(document.importNode(f,!0));b.forEach(f=>f.remove());c.insertBefore(e,d);return!0}function ea(a){var b=a.querySelector('style[data-bard-print-reset="true"]');b||(b=a.createElement("style"),b.setAttribute("data-bard-injected","true"),b.setAttribute("data-bard-print-reset","true"),b.textContent=":where(table) { font-size: inherit; line-height: inherit; font-weight: inherit; font-style: inherit; font-variant: inherit; } :where(.page) { width: 210mm; height: 297mm; } @media print { html, body { padding: 0 !important; margin: 0 !important; border: none !important; background: none !important; } .page { margin: 0 !important; border: none !important; break-after: page; page-break-after: always; } .page:last-of-type { break-after: auto !important; page-break-after: auto !important; } }",
+(a.head||a.documentElement).appendChild(b))}function O(a){var b=Array.from(a.querySelectorAll("style")).map(e=>e.textContent||"").join("\n").match(/@page\s*\{[^}]*\bsize\s*:\s*([^;!}]+)/i);if(b){var c=b[1].trim().replace(/\s+/g," "),d=b="";/^(?:a4\s+)?landscape$/i.test(c)?(b="297mm",d="210mm"):/^(?:a4\s+)?portrait$/i.test(c)||/^a4$/i.test(c)?(b="210mm",d="297mm"):/^letter\s+landscape$/i.test(c)?(b="11in",d="8.5in"):/^letter(?:\s+portrait)?$/i.test(c)?(b="8.5in",d="11in"):(c=c.split(" "),c.length===
+2&&/^[\d.]+(mm|cm|in|pt|px)$/i.test(c[0])&&/^[\d.]+(mm|cm|in|pt|px)$/i.test(c[1])&&(b=c[0],d=c[1]));b&&d&&(c=a.querySelector('style[data-bard-page-size-sync="true"]'),c||(c=a.createElement("style"),c.setAttribute("data-bard-injected","true"),c.setAttribute("data-bard-page-size-sync","true"),(a.head||a.documentElement).appendChild(c)),c.textContent=`.page { width: ${b} !important; height: ${d} !important; }`)}}async function fa(){ea(document);O(document);var a=document.createElement("iframe");a.setAttribute("aria-hidden",
+"true");a.setAttribute("tabindex","-1");a.style.cssText="position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;visibility:hidden;pointer-events:none;";document.body.appendChild(a);try{let b=null;try{b=a.contentDocument}catch(h){b=null}if(!b){let h=performance.now(),m=await M(document);m.ms=Math.round(performance.now()-h);m.measuredInFrame=!1;m.applied=!!(m.splits.length||m.merged||m.squeezed||m.tablesFitted);return m}let c=document.documentElement.cloneNode(!0);c.querySelectorAll("script").forEach(h=>
+h.remove());c.removeAttribute("data-bard-pagination-done");b.replaceChild(b.adoptNode(c),b.documentElement);let d=Array.from(b.querySelectorAll('link[rel="stylesheet"]'));await Promise.all(d.map(h=>h.sheet?Promise.resolve():new Promise(m=>{h.addEventListener("load",m,{once:!0});h.addEventListener("error",m,{once:!0});setTimeout(m,1500)})));ba(b);O(b);let e=b.querySelector(".page");if(e&&b.defaultView){let h=b.defaultView.getComputedStyle(e),m=Math.round(parseFloat(h.width))||794,l=Math.round(parseFloat(h.height))||
+1123;m>100&&l>100&&(a.style.width=m+"px",a.style.height=l+"px")}let f=performance.now(),g=await M(b);g.ms=Math.round(performance.now()-f);g.measuredInFrame=!0;(g.splits.length||g.merged||g.squeezed||g.tablesFitted)&&da(b)&&(g.applied=!0);r=document;let k=u();k.forEach((h,m)=>{m===k.length-1?(h.style.breakAfter="auto",h.style.pageBreakAfter="auto"):(h.style.removeProperty("break-after"),h.style.removeProperty("page-break-after"))});return g}finally{a.remove(),r=document}}async function P(){var a=document.documentElement;
+try{if(r=document,u().length){await ca();var b=await fa(),c={};for(let e of b.splits)for(let f of e.kind.split("+"))c[f]=(c[f]||0)+1;b.merged&&(c["underflow-merge"]=b.merged);var d={pagesBefore:b.pagesBefore,pagesAfter:b.pagesAfter===void 0?b.pagesBefore:b.pagesAfter,splits:b.splits.length,kinds:c,unsplittable:b.unsplittable,footerScheme:!!b.scheme,footersRewritten:b.footersRewritten,applied:!!b.applied,measuredInFrame:!!b.measuredInFrame,ms:b.ms};window.__bardPagePaginatorReport=d;console.info("[bard-page-paginator]",
+JSON.stringify(d));a.setAttribute("data-bard-pagination-done","1")}else a.setAttribute("data-bard-pagination-done","skipped")}catch(e){console.error("[bard-page-paginator] failed",e),a.setAttribute("data-bard-pagination-done","error")}}if(!window.__bardPagePaginatorStarted){window.__bardPagePaginatorStarted=!0;var r=document,X=/^H[1-6]$/,y="latn arab arabext beng deva fullwide gujr guru khmr knda laoo mlym mymr orya tamldec telu thai tibt hanidec".split(" "),x=new Map;for(let a of y){let b;try{b=
+new Intl.NumberFormat("en-u-nu-"+a,{useGrouping:!1})}catch(c){continue}for(y=0;y<=9;y++){let c=b.format(y);[...c].length!==1||x.has(c)||x.set(c,{nu:a,v:y})}}var S=/^(m{0,3})(cm|cd|d?c{0,3})(xc|xl|l?x{0,3})(ix|iv|v?i{0,3})$/i;document.readyState==="complete"?P():window.addEventListener("load",P,{once:!0})}})();
+</script><script data-bard-injected="true">
+(function() {
+  async function fetchFifeImageBlobUsingAlr(urlString) {
+    if (urlString.startsWith('blob:') || urlString.startsWith('data:')) {
+      throw new Error('Input URL is already a blob or data URL.');
+    }
+    var url = new URL(urlString, window.location.href);
+    url.searchParams.set('alr', 'yes');
+    for (var i = 0; i < 5; i++) {
+      var response = await fetch(url.toString(), {credentials: 'include'});
+      if (!response.ok) {
+        throw new Error('Fetch received not OK response: ' + response.status);
+      }
+      var contentType = response.headers.get('content-type');
+      if (!contentType || !contentType.startsWith('text/plain')) {
+        var blob = await response.blob();
+        if (blob.size > 0 && blob.type.startsWith('image/')) {
+          return blob;
+        }
+        throw new Error('Fetched blob is not a valid image.');
+      }
+      url = new URL(await response.text());
+    }
+    throw new Error('Exceeded maximum number of redirects.');
+  }
+
+  async function updateImageSourcesUsingAlr() {
+    var imgs = Array.from(document.querySelectorAll('img'));
+    await Promise.all(imgs.map(async function(img) {
+      if (img.src && img.src.includes('googleusercontent')) {
+        try {
+          var blob = await fetchFifeImageBlobUsingAlr(img.src);
+          img.src = URL.createObjectURL(blob);
+        } catch (e) {}
+      }
+    }));
+
+    var elements = document.querySelectorAll('[style*="googleusercontent"]');
+    var urlRegex = /url\((['"]?)(https?:\/\/.*?googleusercontent.*?)\1\)/;
+    await Promise.all(Array.from(elements).map(async function(el) {
+      var bg = el.style.backgroundImage;
+      var match = bg ? bg.match(urlRegex) : null;
+      if (match && match[2]) {
+        try {
+          var blob = await fetchFifeImageBlobUsingAlr(match[2]);
+          var blobUrl = URL.createObjectURL(blob);
+          el.style.backgroundImage = bg.replace(match[2], blobUrl);
+        } catch (e) {}
+      }
+    }));
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', updateImageSourcesUsingAlr);
+  } else {
+    updateImageSourcesUsingAlr();
+  }
+})();
+</script></body></html>

@@ -1,0 +1,723 @@
+<!DOCTYPE html><html lang="zh-Hant"><head>
+<meta charset="UTF-8">
+<title>每日箴言</title>
+<style>
+    @page { size: 210mm 297mm; margin: 0; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    html { background-color: #ffffff; }
+    @media (prefers-color-scheme: dark) {
+        html { background-color: #1f1f1f; }
+    }
+    body {
+        padding: 24px 0;
+        margin: 0 auto;
+        max-width: 1160px !important;
+        border: none !important;
+        background: transparent !important;
+        font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Heiti TC", sans-serif;
+        color: #1f1f1f;
+        font-size: 11pt;
+        line-height: 1.5;
+    }
+    .page {
+        width: 210mm;
+        height: 297mm;
+        margin: 0 auto 12px auto;
+        padding: 18mm 18mm 12mm 18mm;
+        background-color: #fcf8eb;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+    }
+    @media screen and (max-width: 600px) {
+        body {
+            padding: 16px 0;
+        }
+        .page {
+            width: 100%;
+            margin: 0 auto 8px auto;
+            border: none;
+            padding: 12px 20px;
+        }
+    }
+    .page-content {
+        flex: 1 1 0;
+        min-height: 0;
+        overflow: hidden;
+    }
+    .page-content > * + * {
+        margin-top: 20px;
+    }
+    .page-content > :is(h1, h2, h3, h4) + * {
+        margin-top: 8px;
+    }
+    .page-footer {
+        flex-shrink: 0;
+        margin-top: auto;
+        padding-top: 4mm;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 8.5pt;
+        color: #64748b;
+    }
+    @media print {
+        *, *::before, *::after {
+            box-shadow: none !important;
+            text-shadow: none !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        body { padding: 0; background: none; }
+        .page {
+            margin: 0;
+            border: none;
+            break-after: page;
+            page-break-after: always;
+        }
+        .page:last-child { break-after: auto; page-break-after: auto; }
+    }
+    [contenteditable]:focus { outline: none; }
+
+    /* 自訂排版樣式 */
+    .lesson-header {
+        border-bottom: 1.5px solid #333333;
+        padding-bottom: 6px;
+        margin-bottom: 12px;
+    }
+    .book-label {
+        font-size: 10pt;
+        color: #555555;
+        letter-spacing: 0.15em;
+        margin-bottom: 4px;
+    }
+    h1.lesson-title {
+        font-size: 20pt;
+        font-weight: bold;
+        color: #111111;
+        margin: 0;
+    }
+    h2 {
+        font-size: 14pt;
+        font-weight: bold;
+        color: #111111;
+        margin: 0;
+        border-bottom: 1px solid #333333;
+        padding-bottom: 4px;
+    }
+    h3 {
+        font-size: 12pt;
+        font-weight: bold;
+        color: #111111;
+        margin: 0;
+    }
+    p {
+        margin: 0;
+        text-align: justify;
+    }
+    .indent {
+        text-indent: 2em;
+    }
+
+    /* 經文表格樣式（四欄式） */
+    .scripture-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid #222222;
+        font-size: 10pt;
+        line-height: 1.45;
+        overflow-wrap: break-word;
+    }
+    .scripture-table thead th {
+        background-color: #f3ecda;
+        border: 1px solid #222222;
+        padding: 5px 6px;
+        font-weight: bold;
+        text-align: center;
+        font-size: 9.5pt;
+    }
+    .scripture-table td {
+        border: 1px solid #222222;
+        padding: 5px 7px;
+        vertical-align: top;
+    }
+    .col-num {
+        width: 7mm;
+        text-align: center;
+    }
+    .col-letter {
+        width: 7mm;
+        text-align: center;
+    }
+    .col-ref {
+        width: 24mm;
+        white-space: nowrap;
+    }
+    .col-text {
+        width: auto;
+    }
+
+    /* 比較表格 */
+    .compare-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid #222222;
+        font-size: 10pt;
+        line-height: 1.45;
+        overflow-wrap: break-word;
+    }
+    .compare-table thead th {
+        background-color: #f3ecda;
+        border: 1px solid #222222;
+        padding: 6px 8px;
+        font-weight: bold;
+        text-align: center;
+        font-size: 9.5pt;
+    }
+    .compare-table td {
+        border: 1px solid #222222;
+        padding: 6px 8px;
+        vertical-align: top;
+    }
+
+    /* 問題與書寫橫線 */
+    .question {
+        margin-top: 14px;
+    }
+    .sub-q {
+        padding-left: 1.5em;
+        margin-top: 8px;
+    }
+    .write-line {
+        border-bottom: 1px solid #555555;
+        height: 9mm;
+        width: 100%;
+        margin-bottom: 2px;
+    }
+    .think-prompt {
+        font-weight: bold;
+        margin-top: 12px;
+        margin-bottom: 4px;
+    }
+
+    /* 結論與附錄區塊 */
+    .appendix-box {
+        border: 1px solid #333333;
+        padding: 12px 14px;
+        background-color: #f8f2e1;
+        margin-top: 16px;
+    }
+    .appendix-box h3 {
+        margin-bottom: 6px;
+        border-bottom: 1px solid #666666;
+        padding-bottom: 4px;
+    }
+
+    /* 金句表格 */
+    .memory-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid #222222;
+        font-size: 10pt;
+        overflow-wrap: break-word;
+    }
+    .memory-table thead th {
+        background-color: #f3ecda;
+        border: 1px solid #222222;
+        padding: 6px 8px;
+        font-weight: bold;
+        text-align: center;
+        font-size: 9.5pt;
+    }
+    .memory-table td {
+        border: 1px solid #222222;
+        padding: 7px 9px;
+        vertical-align: top;
+    }
+    .mem-day {
+        width: 18mm;
+        font-weight: bold;
+        white-space: nowrap;
+    }
+    .mem-ref {
+        width: 24mm;
+        white-space: nowrap;
+    }
+
+    /* 釋經部分 */
+    .notes-item {
+        margin-top: 10px;
+        padding-left: 1.5em;
+        text-indent: -1.5em;
+    }
+</style>
+<style data-bard-injected="true">
+@media screen {
+    html {
+        background-color: #ffffff;
+    }
+    body {
+        padding: 8px 0 24px 0;
+    }
+}
+@media screen and (prefers-color-scheme: dark) {
+    html {
+        background-color: #1f1f1f;
+    }
+}
+@media screen and (max-width: 600px) {
+    body {
+        padding: 4px 0 16px 0;
+        margin: 0 auto;
+    }
+}
+</style></head>
+<body>
+<div contenteditable="true">
+<section class="page">
+  <div class="page-content">
+
+    <div class="lesson-header">
+      <div class="book-label">每日箴言</div>
+      <h1 class="lesson-title">十五　教養你的下一代</h1>
+    </div>
+
+    <!-- 引言 -->
+    <p class="indent">雖然人類的科技、知識、醫學等一日千里，不斷進步，然而人類的道德卻朝著反方向日趨沉淪，青少年問題令文明社會大感頭痛。一位小學五年級的學生因行為不檢，受責罰後以牛肉刀斬傷訓導主任及兩位告發他的同學。黑社會勢力更滲入小學生之中，愈來愈多人受影響。「魚旦妹」、少年吸毒犯的數目急劇上升。問題在那裡？主要是家庭的破裂及父母忽略對子女之管教，不少父母甚至無暇照顧孩子，只以物質、玩具去「彌補」缺乏時間陪伴他們的虧欠。箴言作者清楚地指出杜絕青少年罪犯及不良少年、邊緣少年的方法。</p>
+
+    <!-- 1 經文表格 -->
+    <table class="scripture-table">
+      <thead>
+        <tr>
+          <th class="col-num">題</th>
+          <th class="col-letter">項</th>
+          <th class="col-ref">經節</th>
+          <th class="col-text">經文內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-num">1</td><td class="col-letter"></td><td class="col-ref">箴廿二 6</td><td class="col-text">教養孩童，使他走當行的道，就是到老他也不偏離。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="question">
+      <p>（１）箴廿二 6 說父母對子女的成長有何責任？請解釋經文的意思。</p>
+      <div class="write-line"></div>
+      <div class="think-prompt">請思想：我們對子女的教導，那些是我們沒有以身作則，令他們口服心不服的？</div>
+      <p style="margin-top: 4px;">我們對子女的期望是什麼？我們的期望是基於什麼？</p>
+      <p style="margin-top: 4px;">我們最緊張子女些什麼？</p>
+      <p style="margin-top: 4px;">以上聖經提醒我們些什麼？</p>
+    </div>
+
+    <!-- 2 經文表格 -->
+    <table class="scripture-table">
+      <thead>
+        <tr>
+          <th class="col-num">題</th>
+          <th class="col-letter">項</th>
+          <th class="col-ref">經節</th>
+          <th class="col-text">經文內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-num">2</td><td class="col-letter">a</td><td class="col-ref">箴四 1</td><td class="col-text">眾子啊，要聽父親的教訓，留心得知聰明。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">a</td><td class="col-ref">箴四 2</td><td class="col-text">因我所給你們的是好教訓；不可離棄我的法則（或譯：指教）。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">a</td><td class="col-ref">箴四 3</td><td class="col-text">我在父親面前為孝子，在母親眼中為獨一的嬌兒。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">a</td><td class="col-ref">箴四 4</td><td class="col-text">父親教訓我說：你心要存記我的言語，遵守我的命令，便得存活。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴九 10</td><td class="col-text">敬畏耶和華是智慧的開端；認識至聖者便是聰明。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="question">
+      <p>（２）「教養兒女」應包括什麼內容及行動？請分享你的意見。</p>
+      <p style="margin-top: 4px;">按聖經的記載：</p>
+      <div class="sub-q">（ａ）「教養」的標準是什麼？（ 四 1－4 ）<div class="write-line"></div></div>
+      <div class="sub-q">（ｂ）在這充滿引誘，世風日下的時代，順命的兒女如何可以求得？<div class="write-line"></div></div>
+      <p style="margin-top: 8px;">你是否同意九 10 所說？請分享。</p>
+      <div class="write-line"></div>
+      <div class="think-prompt">請思想：我們的優先次序是否放在與神的關係上？我們對子女管教的優先次序又是否放在與神的關係上？</div>
+      <p style="margin-top: 4px;">子女臨考試前，我們仍會鼓勵他們先敬拜神，學習他的話，禱告嗎？還是叫他們只顧溫習，預備考試？在我們籌備旅行，或參加喜慶宴會時，是否也先考慮他們與神的關係？(參出二十8－10)</p>
+    </div>
+
+    <div class="question">
+      <p>（３）在香港，父母通常最關心、最緊張子女些什麼？你呢？</p>
+      <div class="write-line"></div>
+      <p style="margin-top: 8px;">聖經勸父母最需要關心子女些什麼？</p>
+      <div class="write-line"></div>
+    </div>
+
+    <!-- 4 經文表格 -->
+    <table class="scripture-table">
+      <thead>
+        <tr>
+          <th class="col-num">題</th>
+          <th class="col-letter">項</th>
+          <th class="col-ref">經節</th>
+          <th class="col-text">經文內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-num">4</td><td class="col-letter">a</td><td class="col-ref">箴一 10</td><td class="col-text">我兒，惡人若引誘你，你不可隨從。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">a</td><td class="col-ref">箴一 11</td><td class="col-text">他們若說，你與我們同去，我們要埋伏流人之血，要蹲伏害無罪之人；</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">a</td><td class="col-ref">箴一 12</td><td class="col-text">我們好象陰間，把他們活活吞下；他們如同下坑的人，被我們囫圇吞了；</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">a</td><td class="col-ref">箴一 13</td><td class="col-text">我們必得各樣寶物，將所擄來的，裝滿房屋；</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">a</td><td class="col-ref">箴一 14</td><td class="col-text">你與我們大家同分，我們共用一個囊袋；</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">a</td><td class="col-ref">箴一 15</td><td class="col-text">我兒，不要與他們同行一道，禁止你腳走他們的路。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">a</td><td class="col-ref">箴一 16</td><td class="col-text">因為，他們的腳奔跑行惡；他們急速流人的血，</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">a</td><td class="col-ref">箴一 17</td><td class="col-text">好象飛鳥，網羅設在眼前仍不躲避。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">a</td><td class="col-ref">箴一 18</td><td class="col-text">這些人埋伏，是為自流己血；蹲伏，是為自害己命。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">a</td><td class="col-ref">箴一 19</td><td class="col-text">凡貪戀財利的，所行之路都是如此；這貪戀之心乃奪去得財者之命。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴二 16</td><td class="col-text">智慧要救你脫離淫婦，就是那油咀滑舌的外女。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴十二 17</td><td class="col-text">說出真話的，顯明公義；作假見證的，顯出詭詐。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴十二 18</td><td class="col-text">說話浮躁的，如刀刺人；智慧人的舌頭卻為醫人的良藥。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴十二 19</td><td class="col-text">口吐真言，永遠堅立；舌說謊話，只存片時。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">c</td><td class="col-ref">箴六 6</td><td class="col-text">懶惰人哪，你去察看螞蟻的動作就可得智慧。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">c</td><td class="col-ref">箴六 7</td><td class="col-text">螞蟻沒有元帥，沒有官長，沒有君王，</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">c</td><td class="col-ref">箴六 8</td><td class="col-text">尚且在夏天預備食物，在收割時聚斂糧食。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">c</td><td class="col-ref">箴六 9</td><td class="col-text">懶惰人哪，你要睡到幾時呢？你何時睡醒呢？</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">c</td><td class="col-ref">箴六 10</td><td class="col-text">再睡片時，打盹片時，抱著手躺臥片時，</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">c</td><td class="col-ref">箴六 11</td><td class="col-text">你的貧窮就必如強盜速來，你的缺乏彷彿拿兵器的人來到。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="question">
+      <p>（４）下列經文勸我們要經常提醒子女些什麼？請解釋。</p>
+      <div class="sub-q">（ａ）一 10－19<div class="write-line"></div><div class="write-line"></div></div>
+      <div class="sub-q">（ｂ）二 16－19<div class="write-line"></div><div class="write-line"></div></div>
+      <div class="sub-q">（ｃ）六 6－11<div class="write-line"></div><div class="write-line"></div></div>
+      <p style="margin-top: 8px;">上述勸告那些也是你經常做到的？</p>
+      <div class="write-line"></div>
+    </div>
+
+    <!-- 5b 經文表格 -->
+    <table class="scripture-table">
+      <thead>
+        <tr>
+          <th class="col-num">題</th>
+          <th class="col-letter">項</th>
+          <th class="col-ref">經節</th>
+          <th class="col-text">經文內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-num">5b</td><td class="col-letter">a</td><td class="col-ref">箴廿二 15</td><td class="col-text">愚蒙迷住孩童的心，用管教的杖可以遠遠趕除。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴廿九 15</td><td class="col-text">杖打和責備能加增智慧；放縱的兒子使母親羞愧。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">c</td><td class="col-ref">箴廿九 17</td><td class="col-text">管教你的兒子，他就使你得安息，也必使你心裡喜樂。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="think-prompt">請思想：以上各項中那些是你也注重的？</div>
+    <p style="margin-top: 4px;">那些是你忽略，沒有經常提醒子女的？</p>
+    <p style="margin-top: 4px;">派成績表時，你緊張他們成績抑操行多些？</p>
+
+    <div class="question">
+      <p>（５）你認為父母在子女頑皮不聽教時應否體罰？為什麼？（你有這方面的經歷嗎？）</p>
+      <div class="write-line"></div>
+      <div class="sub-q">（a）何謂管教？它與懲罰分別何在？<div class="write-line"></div></div>
+      <div class="sub-q">（b）聖經是否主張體罰？神是根據什麼有這主張的？
+        <div class="sub-q">（ａ.）廿二15<div class="write-line"></div></div>
+        <div class="sub-q">（ｂ.）廿九15<div class="write-line"></div></div>
+        <div class="sub-q">（ｃ.）廿九17<div class="write-line"></div></div>
+      </div>
+    </div>
+
+    <!-- 6 經文表格 -->
+    <table class="scripture-table">
+      <thead>
+        <tr>
+          <th class="col-num">題</th>
+          <th class="col-letter">項</th>
+          <th class="col-ref">經節</th>
+          <th class="col-text">經文內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-num">6</td><td class="col-letter">a</td><td class="col-ref">箴三 11</td><td class="col-text">我兒，你不可輕看耶和華的管教（或譯：懲治），也不可厭煩他的責備；</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">a</td><td class="col-ref">箴三 12</td><td class="col-text">因為耶和華所愛的，他必責備，正如父親責備所喜愛的兒子。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴九 8</td><td class="col-text">不要責備褻慢人，恐怕他恨你；要責備智慧人，他必愛你。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴十三 1</td><td class="col-text">智慧子聽父親的教訓；褻慢人不聽責備。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">c</td><td class="col-ref">箴十三 24</td><td class="col-text">不忍用杖打兒子的，是恨惡他；疼愛兒子的，隨時管教。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">c</td><td class="col-ref">箴十九 18</td><td class="col-text">趁有指望，管教你的兒子；你的心不可任他死亡。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">d</td><td class="col-ref">箴廿三 13</td><td class="col-text">不可不管教孩童；你用杖打他，他必不至於死。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">d</td><td class="col-ref">箴廿三 14</td><td class="col-text">你要用杖打他，就可以救他的靈魂免下陰間。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">e</td><td class="col-ref">箴十七 10</td><td class="col-text">一句責備話深入聰明人的心，強如責打愚昧人一百下。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">e</td><td class="col-ref">箴十七 26</td><td class="col-text">刑罰義人為不善；責打君子為不義。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">e</td><td class="col-ref">箴廿九 19</td><td class="col-text">只用言語，僕人不肯受管教；他雖然明白，也不留意。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">f</td><td class="col-ref">箴十五 10</td><td class="col-text">捨棄正路的，必受嚴刑；恨惡責備的，必致死亡，</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">g</td><td class="col-ref">箴十九 25</td><td class="col-text">鞭打褻慢人，愚蒙人必長見識；責備明哲人，他就明白知識。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="question">
+      <p>（6）父母在管教子女時應注意什麼原則？</p>
+      <div class="sub-q">（ａ）三 11－12<div class="write-line"></div></div>
+      <div class="sub-q">（ｂ）九 8；十三1<div class="write-line"></div></div>
+      <div class="sub-q">（ｃ）十三 24；十九18<div class="write-line"></div><div class="write-line"></div></div>
+      <div class="sub-q">（ｄ）廿三 13－14<div class="write-line"></div></div>
+      <div class="sub-q">（ｅ）十七 10,26；廿九19<div class="write-line"></div><div class="write-line"></div></div>
+      <div class="sub-q">（ｆ）十五 10<div class="write-line"></div></div>
+      <div class="sub-q">（ｇ）十九 25<div class="write-line"></div></div>
+      <p style="margin-top: 8px;">以上那些原則是你忽略的？你將如何提醒自己？</p>
+      <div class="write-line"></div>
+    </div>
+
+    <!-- 7 經文表格 -->
+    <table class="scripture-table">
+      <thead>
+        <tr>
+          <th class="col-num">題</th>
+          <th class="col-letter">項</th>
+          <th class="col-ref">經節</th>
+          <th class="col-text">經文內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-num">7</td><td class="col-letter">a</td><td class="col-ref">箴十五 20</td><td class="col-text">智慧子使父親喜樂；愚昧人藐視母親。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">b</td><td class="col-ref">箴廿二 6</td><td class="col-text">教養孩童，使他走當行的道，就是到老他也不偏離。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">c</td><td class="col-ref">箴廿三 24</td><td class="col-text">義人的父親必大得快樂；人生智慧的兒子，必因他歡喜。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">c</td><td class="col-ref">箴廿三 25</td><td class="col-text">你要使父母歡喜，使生你的快樂。</td></tr>
+        <tr><td class="col-num"></td><td class="col-letter">d</td><td class="col-ref">箴廿九 17</td><td class="col-text">管教你的兒子，他就使你得安息，也必使你心裡喜樂。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="question">
+      <p>7. 按神的心意管教子女會帶來什麼結果？下列經文的意見，你是否同意？為什麼？</p>
+      <div class="sub-q">（ａ）十五 20<div class="write-line"></div></div>
+      <div class="sub-q">（ｂ）廿二 6<div class="write-line"></div></div>
+      <div class="sub-q">（ｃ）廿三 24－25<div class="write-line"></div></div>
+      <div class="sub-q">（ｄ）廿九 17<div class="write-line"></div></div>
+    </div>
+
+    <div class="appendix-box">
+      <h3>結論</h3>
+      <p class="indent">幾年前，台灣一位青年人許正忠因一些錢債問題將風靡一時之少棒國手陳銘晃殺死，後來他在法院很沉痛地說：「我痛恨我的父母！是他們害了我！」他父親因有外遇全不顧家，母親只曉得溺愛，從不管教。</p>
+      <p style="margin-top: 8px;">你看完上述新聞後，有何感受？</p>
+      <div class="write-line"></div>
+    </div>
+
+    <!-- 每日箴言（金句） -->
+    <h3>每日箴言 (金句)</h3>
+    <table class="memory-table">
+      <thead>
+        <tr>
+          <th class="mem-day">日期</th>
+          <th class="mem-ref">經節</th>
+          <th>金句內容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="mem-day">第一日</td><td class="mem-ref">箴三 11</td><td>我兒，你不可輕看耶和華的管教（或譯：懲治），也不可厭煩他的責備；</td></tr>
+        <tr><td class="mem-day">第二日</td><td class="mem-ref">箴三 12</td><td>因為耶和華所愛的，他必責備，正如父親責備所喜愛的兒子。</td></tr>
+        <tr><td class="mem-day">第三日</td><td class="mem-ref">箴十三 24</td><td>不忍用杖打兒子的，是恨惡他；疼愛兒子的，隨時管教。</td></tr>
+        <tr><td class="mem-day">第四日</td><td class="mem-ref">箴十九 18</td><td>趁有指望，管教你的兒子；你的心不可任他死亡。</td></tr>
+        <tr><td class="mem-day">第五日</td><td class="mem-ref">箴廿二 6</td><td>教養孩童，使他走當行的道，就是到老他也不偏離。</td></tr>
+        <tr><td class="mem-day">第六日</td><td class="mem-ref">箴廿九 17</td><td>管教你的兒子，他就使你得安息，也必使你心裡喜樂。</td></tr>
+      </tbody>
+    </table>
+
+    <!-- 釋經講義 -->
+    <h2>（十五）教養你的下一代</h2>
+    <p class="indent">雖然人類的科技、知識、醫學等一日千里，不斷進步，然而人類的道德卻朝著反方向日趨沉淪，青少年問題更令文明社會大感頭痛。一位小學五年級的學生因行為不檢，受責罰後以牛肉刀斬傷訓導主任及兩位告發他的學生。黑社會勢力更滲入小學生之中，愈來愈多人受影響。「魚旦妹」、少年吸毒犯的數目急劇上升。問題在那裡？主要是家庭的破裂及父母忽略對子女之管教，不少父母甚至無暇照顧孩子。只以物質、玩具去「彌補」時間的虧欠。箴言作者清楚地指出杜絕青少年罪犯及不良少年、邊緣少年的方法。</p>
+
+    <div class="notes-item">（１）「教養」在原文有「教育」的意思，其實「education」一字在拉丁文的意思，頗能反映出希伯來文之意義。「education」乃從兩個拉丁字而來：<br>
+      (i) educare: impression，藉理論，藉生命去感化學生、子女，使之深印心中。<br>
+      (ii) educere: expression，幫助他將所汲取的活出來，表達出來。<br>
+      當行的「道」(derek) 在希伯來文中可有二義：<br>
+      （i）神的旨意，神的義路，他的原則 (四11；九6 等)<br>
+      (ii) 人所擅長，具恩賜、特長的東西：我們教導子女亦要按他們的興趣、擅長、恩賜去發掘他們，不可以世俗眼光去替他們選擇，以賺錢多少、人認為高尚與否去左右他們的決定。(三十19－20)
+    </div>
+
+    <div class="notes-item">（２）「教養兒女」應包括什麼內容及行動？下列經文有很重要的提示：<br>
+      （ａ）教養的標準是「父親的教訓及法則」。猶太人的教育集中在父母身上，但是他們的準則又從何來？申六 4－9 很清楚說明，是從神來的，神的道先傳到族長，由族長傳到長老，由長老傳給各家各戶的父親，由父親傳給兒女，所以父親的法則其實是神的法則。其實，箴言中的「父親」往往可以預表為神。今天社會的問題，兒女走差路，因學業、事業、戀愛遇到挫折便看不開，自尋短見，往往與父母錯誤之價值觀有關。所以父母必須要從神獲得正確的原則。<br>
+      （ｂ）「敬畏」在中文的意義甚能表達原文意思，敬而畏之，畏而敬之，又愛他，但同時亦怕犯罪以致令他不喜悅。聖經以敬畏耶和華為智慧的開始。沒有對神敬畏的心，無從談「智慧」：不辨是非，不看到自己的盲點，應執著的不執著，不應執著的卻去執著……。「認識」一字則有「面對面」，深切地從理性、情感上建立關係的意思。當一個人從理性、情感上都認識神，與他建立了關係後，作為父母的，便可高寢無憂了（請參附錄 Edwards and Jukes後裔一覽──為何如此？）
+    </div>
+
+    <div class="notes-item">（３）今日社會上父母特別關心子女的，包括：是否聰明（「寧生敗家仔，莫生蠢鈍兒」），是否美貌，能否進好學校（名校），是否考試名列前茅，是否讀到有前途的科目，是否賺得多，是否找到「門登戶對」的對象，過早婚嫁是否達到自己期望（學曉父母很想學，但無機會學或學不到的東西）。父母一般教導子女的是──不可輸給人看，不能比人差、失敗，「不衰得」。結果如何？</div>
+
+    <div class="notes-item">（４）人最關心子女的，與神最關心的，可能有大分別，我們的心是否與神一致？下列經文是我們的試金石：<br>
+      （ａ）一 10－19 勸我們常要提醒子女，<br>
+      不可與惡人同伙 (10節)，<br>
+      不可害人，背後傷人，毀謗人，流無辜人的血 (11節)<br>
+      不可貪不義之財 (13－15節)<br>
+      （b）二16－19<br>
+      切勿跌落性的陷阱，切勿讓淫欲控制自己（我有否看黃色報紙、雜誌、小說？我有否看三級電影、電視？）(16節) 不可說謊，作個誠實的人 (17節)。<br>
+      不可用說話傷人，要用說話建立人 (18節)。<br>
+      （ｃ）六 6－11 要做勤勞的人，切勿懶惰。<br>
+      本課的第２題是有關第一條誡命──與神的關係，那是最優先的，是關乎生命的。第４題則與生活有關，是品格道德方面的。
+    </div>
+
+    <div class="notes-item">（５）今天管教子女，父母有兩種極端：一是虐兒，動不動便虐打兒女出氣；二是寵愛兒女，放縱他們的行為，父母可否體罰子女？現在的社會學家、人文主義者多不主張，但聖經看法如何？<br>
+      對愚蒙的孩童應用杖管教：「孩童」原指幼童，管教愈早開始愈好，在他們開始明白時（兩歲甚至更早些）開始管教。<br>
+      （ａ）管教與懲罰不同（見下表）
+    </div>
+
+    <table class="compare-table" style="margin-top: 8px;">
+      <thead>
+        <tr>
+          <th style="width: 50%;">管 教</th>
+          <th style="width: 50%;">懲 罰</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1. 以受管教者為中心，為他著想<br>2. 為將來他的好處<br>3. 建設性，為糾正<br>4. 出於愛，「打在兒身，痛在親心」<br>5. 有原則<br>6. 較不會影響關係</td>
+          <td>1. 以自我為中心，為自己面子、尊嚴、怒氣<br>2. 為過去他所犯的錯<br>3. 破壞性<br>4. 出於怒氣或恨<br>5. 沒有原則<br>6. 較會影響關係</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p style="margin-top: 8px;">「愚蒙」是指明知故犯者，以意志去違背父母者，而非無心之失。</p>
+
+    <div class="notes-item">（ｂ）管教的杖能增加智慧，但放縱子女則會帶來父母羞恥。試想，青少年罪行因何造成？下列情形那些應管教，那些不應？<br>
+      －子女要留班<br>
+      －子女有三科不及格<br>
+      －幼兒倒翻牛奶<br>
+      －子女打翻飯碗<br>
+      －你吩咐子女不可塗牆，但他們卻在牆上塗機械人<br>
+      －子女爭玩具<br>
+      －子女說謊<br>
+      －子女不能背出聖經金句<br>
+      －子女沒有禮貌<br>
+      －子女偷偷地在你銀包中拿錢<br>
+      管教是要有原則的，否則會令子女無所適從。
+    </div>
+
+    <div class="notes-item">（６）管教不當亦會使父母子女之間的距離愈來愈遠，影響二者關係。聖經有十分清楚的原則提供給我們：<br>
+      （ａ）是出於愛的「管教」，而不是出於發洩的「懲罰」（參「管教與懲罰」表）(三11－12)。<br>
+      （ｂ）因人施教。特別在子女長大後，更須按他們的性格用合宜的方法管教他們 (九8；十三1)。<br>
+      （ｃ）趁著可教之時去管教他們，愈小開始愈好，小時不管教，沒有原則，長大了便無從管教。(十九18；十三24)<br>
+      （ｄ）若子女明知故犯，用意志去違背父母、抗拒命令，父母應用體罰，打在他們會覺得痛但不致損害身體的地方。管教的焦點是他們的靈命、靈性，這是永恆的，比一切更重要 (廿三13－14)。<br>
+      （ｅ）聰明、好的子女毋須責打，只一句話已見效，但對一些較愚頑者，則須用體罰，否則無效。我們要因人施教。(十七10、26，廿九19) 基本的原則是，毋須體罰，亦能使孩子聽話，那我們就成功了。十九25用講道理、分析、勸告等方法訓練他們作明哲人。<br>
+      （ｆ）何時我們要管教？就是當子女以意志捨棄正路，偏行己路時 (十五10)。
+    </div>
+
+    <div class="notes-item">（７）為何聖經那麼重視對子女的管教？因為管教會帶來良好果效：<br>
+      （ａ）父母會因他們覺喜樂 (十五20)、受到尊重。<br>
+      （ｂ）他們到老也不會走歪路，行差踏錯 (廿二6)。<br>
+      （ｃ）他們會變成義人，智慧人：對神敬虔，對人有義有情，又能明辨是非黑白，因此父母會覺榮耀、快樂 (廿三24－25)。<br>
+      （ｄ）父母若管教子女合宜，將來必高寢無憂，放心。<br>
+      例：台一青年許正忠因一些錢債問題殺少棒國手陳銘晃後被判刑後的感受：「我痛恨我的父母！」他父親因有外遇全不顧家，母親則只曉得溺愛，從不管教子女。
+    </div>
+
+    <div class="appendix-box">
+      <h3>附錄</h3>
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th style="width: 50%;">愛德華滋家族（Edwards）</th>
+            <th style="width: 50%;">祖克士家族（Jukes）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>300位傳道人、神學家，100位大學教授、70位律師、30位法官、60位醫生、60位作家、14位大學校長、3位國家議員、一位美國副總統。</td>
+            <td>310個流氓、400人患上性病、130人曾坐牢13年以上、7個謀殺罪犯、100個酒徒、60人是職業小偷、190人淪為妓女、20位商人(其中10人是在獄中學習從商的)。這家族不獨對社會無所貢獻，且使紐約因他們花去了120萬美元。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+  <footer class="page-footer">
+    <span>每日箴言</span>
+    <span>Page 1 of 1</span>
+  </footer>
+</section>
+</div>
+
+<script data-bard-injected="true" data-bard-page-paginator="true">'use strict';(function(){function E(a){return a.classList&&a.classList.contains("page")&&!(a.parentElement&&a.parentElement.closest(".page"))}function u(){return Array.from(r.querySelectorAll(".page")).filter(E)}function v(a){return a.querySelector(":scope > .page-content")}function t(a){return a.scrollHeight-a.clientHeight<=1}function F(a){return a&&a.children.length&&a.clientHeight?(a.lastElementChild.getBoundingClientRect().bottom-a.getBoundingClientRect().top)/a.clientHeight:0}function Q(a,b){var c=
+[[1E3,"m"],[900,"cm"],[500,"d"],[400,"cd"],[100,"c"],[90,"xc"],[50,"l"],[40,"xl"],[10,"x"],[9,"ix"],[5,"v"],[4,"iv"],[1,"i"]],d="";for(let [e,f]of c)for(;a>=e;)d+=f,a-=e;return b?d.toUpperCase():d}function R(a){var b=[];a=[...a];var c=0,d=0,e=[];for(var f of a)e.push(d),d+=f.length;for(e.push(d);c<a.length;)if(f=x.get(a[c])){d=c;for(var g=0;d<a.length&&x.get(a[d])&&x.get(a[d]).nu===f.nu;)g=g*10+x.get(a[d]).v,d++;b.push({start:e[c],end:e[d],value:g,kind:"dec",nu:f.nu});c=d}else if(!/[ivxlcdm]/i.test(a[c])||
+c!==0&&/\p{L}/u.test(a[c-1]))c++;else{for(g=c;g<a.length&&/[ivxlcdm]/i.test(a[g]);)g++;let h=a.slice(c,g).join("");if((g===a.length||!/\p{L}/u.test(a[g]))&&S.test(h)&&h.length>0){f=b;d=f.push;c=e[c];var k=e[g];let m={i:1,v:5,x:10,l:50,c:100,d:500,m:1E3},l=0,n=h.toLowerCase();for(let q=0;q<n.length;q++){let p=m[n[q]];l+=p<(m[n[q+1]]||0)?-p:p}d.call(f,{start:c,end:k,value:l,kind:"roman",upper:h===h.toUpperCase()})}c=g}return b}function z(a){return a.querySelector(":scope > .page-footer, :scope > footer")}
+function G(a){a=r.createTreeWalker(a,NodeFilter.SHOW_TEXT);for(var b=[],c="",d;d=a.nextNode();){let e=d.nodeValue,f=0;for(let g of R(e))c+=e.slice(f,g.start)+"#",f=g.end,b.push(Object.assign(g,{node:d}));c+=e.slice(f)}return{toks:b,skeleton:c.replace(/\s+/g," ").trim()}}function A(a,b,c){return b==="right"?a.length-1-c:c}function H(a,b){if(!b||b.node!==a.node)return null;var c=a.node.nodeValue;return a.start<b.start?c.slice(a.end,b.start):c.slice(b.end,a.start)}function I(a){return a!==null&&a.length<=
+12&&!/[\u2014\u2013\u2022|]|page|p\u00e1g|seite|sec|part/i.test(a)}function T(a){var b=[];a.forEach((f,g)=>{(f=z(f))&&b.push(Object.assign({pos:g},G(f)))});if(!b.length||b.some(f=>f.toks.length===0))return null;var c=Math.min(...b.map(f=>f.toks.length)),d=b.length===1?[1]:[1,-1];for(let f of["right","left"])for(let g=0;g<c;g++){let k=b.map(l=>l.toks[A(l.toks,f,g)]);if(!k.every(l=>l.kind===k[0].kind&&l.nu===k[0].nu))continue;let h=k.map((l,n)=>l.value-(b[n].pos+1));if(!h.every(l=>l===h[0]))continue;
+let m=h[0];if(b.length===1&&m!==0)continue;if(b.length===1){var e=A(b[0].toks,f,g);let l=b[0].toks[e-1],n=b[0].toks[e+1];if(l&&l.value===1&&(!n||n.value!==1)&&I(H(l,b[0].toks[e])))continue}c=0;e=null;for(let l of d){if(!b.every(q=>{var p=A(q.toks,f,g)+l;return(q=q.toks[p])&&q.value===a.length+m}))continue;let n=b.map(q=>{var p=A(q.toks,f,g);return H(q.toks[p],q.toks[p+l])});if(n.every(q=>q!==null&&q===n[0])&&I(n[0])){c=l;e=n[0];break}}return{align:f,r:g,totalRel:c,k:m,sep:e,kind:k[0].kind,nu:k[0].nu||
+null}}return null}function U(a){var b=u(),c=b.length+a.k,d=0;b.forEach((e,f)=>{e=z(e);if(!e)return;({toks:e}=G(e));var g=A(e,a.align,a.r);if(e[g]){f=[[e[g],f+1+a.k]];a.totalRel&&e[g+a.totalRel]&&f.push([e[g+a.totalRel],c]);f.sort((k,h)=>h[0].start-k[0].start);for(let [k,h]of f)f=k.node.nodeValue,e=f.slice(0,k.start),g=k.kind==="roman"?Q(h,k.upper):(new Intl.NumberFormat("en-u-nu-"+k.nu,{useGrouping:!1})).format(h),e=e+g+f.slice(k.end),e!==f&&(k.node.nodeValue=e,d++)}});return d}function V(a){return a.tHead?
+a.tHead:(a=(a=a.tBodies[0])&&a.rows[0])&&Array.from(a.cells).every(b=>b.tagName==="TH")?a:null}function W(a){for(var b=0;b<8&&a;b++){if(a.tagName==="TABLE")return(b=a.tBodies[0])&&b.rows.length>1?{kind:"table",table:a,body:b}:null;if(a.children.length>1){b=a.firstElementChild.getBoundingClientRect();if(a.lastElementChild.getBoundingClientRect().top>=b.bottom-4)return{kind:"container",el:a};if(Array.from(a.children).some(c=>{if(c.children.length<=1)return!1;var d=c.firstElementChild.getBoundingClientRect();
+return c.lastElementChild.getBoundingClientRect().top>=d.bottom-4}))return{kind:"multicol",el:a};break}a=a.firstElementChild}return null}function B(a,b,c){for(var d=[];b&&b!==a;b=b.parentElement)d.unshift(b);if(!d.length)return{top:c,inner:c};b=a=null;for(let e of d)d=e.cloneNode(!1),d.removeAttribute("id"),a?b.appendChild(d):(a=d,c.insertBefore(d,c.firstChild)),b=d;return{top:a,inner:b}}function w(a){return a?X.test(a.tagName)?!0:a.children.length<=3&&a.querySelector("h1, h2, h3, h4, h5, h6")?a.getBoundingClientRect().height<=
+64:!1:!1}function Y(a,b,c,d){var e=0;for(let g=0;g<2E3&&!t(c)&&a.children.length>0;g++){let k=a.lastElementChild,h=a.children.length===1;var f;(f=h)||(f=c,f=(k.getBoundingClientRect().top-f.getBoundingClientRect().top)/f.clientHeight<.85);if(f){f=J(a,k,b,c);if(f.m){e+=f.m;if(d&&f.kind)for(let m of f.kind.split("+"))d.add(m);continue}if(h)break}b.insertBefore(k,b.firstChild);e++;for(d&&d.add("nested");a.children.length>1&&w(a.lastElementChild);)b.insertBefore(a.lastElementChild,b.firstChild),e++}return e}
+function J(a,b,c,d){d=d||a;var e=W(b);if(!e)return{m:0};if(e.kind==="table"){var f=V(e.table),g=f&&f.parentElement===e.body?2:1;let {top:n,inner:q}=B(a,e.table.parentElement,c);var k=e.table.cloneNode(!1);k.removeAttribute("id");e.table.tHead&&k.appendChild(e.table.tHead.cloneNode(!0));b=e.body.cloneNode(!1);var h=null;f&&f.parentElement===e.body&&(h=f.cloneNode(!0),b.appendChild(h));k.appendChild(b);for(f=0;!t(d)&&e.body.rows.length>g;)b.insertBefore(e.body.rows[e.body.rows.length-1],h?h.nextSibling:
+b.firstChild),f++;if(f&&(t(d)||a.children.length===1))return q.insertBefore(k,q.firstChild),{m:f,kind:"table-rows"};if(f)for(d=h?1:0;b.rows.length>d;)e.body.appendChild(b.rows[d]);n!==c&&n.remove();return{m:0}}if(e.kind==="multicol"){b=Array.from(e.el.children);let {top:n,inner:q}=B(a,e.el,c);e=b.map(p=>{p=p.cloneNode(!1);p.removeAttribute("id");q.appendChild(p);return p});g=0;a=a.children.length===1||Array.from(a.children).slice(0,-1).every(w);for(k=0;k<2E3&&!t(d);k++){h=-1;f=-Infinity;for(let p=
+0;p<b.length;p++){if(b[p].children.length<=(a?1:0))continue;let K=b[p].lastElementChild.getBoundingClientRect().bottom;K>f&&(f=K,h=p)}if(h<0)break;f=b[h];h=e[h];h.insertBefore(f.lastElementChild,h.firstChild);for(g++;f.children.length>0&&w(f.lastElementChild);)h.insertBefore(f.lastElementChild,h.firstChild),g++}k=b.some(p=>p.children.length>0);if(g&&k&&(t(d)||a))return{m:g,kind:"multicol"};if(g)for(d=0;d<b.length;d++)for(;e[d].firstElementChild;)b[d].appendChild(e[d].firstElementChild);n!==c&&n.remove();
+return{m:0}}var {top:m,inner:l}=B(a,e.el,c);g=new Set;b=Y(e.el,l,d,g);a=a.children.length===1||Array.from(a.children).slice(0,-1).every(w);if(b&&(t(d)||a))return e.el.tagName==="OL"&&(c=parseInt(e.el.getAttribute("start")||"1",10),l.setAttribute("start",String(c+e.el.children.length))),c=g.size?Array.from(g).join("+"):"nested",{m:b,kind:c};if(b)for(;l.firstElementChild;)e.el.appendChild(l.firstElementChild);m!==c&&m.remove();return{m:0}}function Z(a){var b=v(a),c=a.cloneNode(!1);c.removeAttribute("id");
+c.setAttribute("data-paginated","true");var d=b.cloneNode(!1);d.removeAttribute("id");c.appendChild(d);var e=z(a);e&&c.appendChild(e.cloneNode(!0));a.parentNode.insertBefore(c,a.nextSibling);a=0;e=new Set;for(let f=0;f<2E3&&!t(b)&&b.lastElementChild;f++){let g=b.lastElementChild,k=b.children.length===1||Array.from(b.children).slice(0,-1).every(w);if(k||(g.getBoundingClientRect().top-b.getBoundingClientRect().top)/b.clientHeight<.85){let h=J(b,g,d,b);if(h.m){a+=h.m;for(let m of h.kind.split("+"))e.add(m);
+continue}if(k)break}d.insertBefore(g,d.firstChild);a++;for(e.add("blocks");b.children.length>1&&w(b.lastElementChild);)d.insertBefore(b.lastElementChild,d.firstChild),a++}return a===0||d.childNodes.length===0?(c.remove(),{split:!1,kind:"unsplittable"}):{split:!0,kind:Array.from(e).join("+"),stillOverflowsPx:b.scrollHeight-b.clientHeight}}function L(a,b){var c=v(a);if(!c)return 0;for(var d=0;F(c)<.6;){let f=u()[b+1];var e=a;if(!(e&&f&&e.parentNode===f.parentNode&&e.getAttribute("class")===f.getAttribute("class")&&
+!!z(e)===!!z(f)&&v(e)&&v(f)))break;for(e=v(f);e.firstChild;)c.appendChild(e.firstChild);f.remove();d++}return d}function C(a){var b=v(a);if(!b||b.scrollHeight-b.clientHeight>165)return!1;var c=r.defaultView||window,d=c.getComputedStyle(a),e=a.style.paddingTop,f=a.style.paddingBottom,g=b.style.lineHeight,k=Array.from(b.children).slice(1),h=k.map(l=>l.style.marginTop);parseFloat(d.paddingTop)>46&&(a.style.paddingTop="12mm");parseFloat(d.paddingBottom)>31&&(a.style.paddingBottom="8mm");k.forEach(l=>
+{!w(l.previousElementSibling)&&parseFloat(c.getComputedStyle(l).marginTop)>10&&(l.style.marginTop="10px")});if(t(b))return!0;d=Array.from(b.querySelectorAll("th, td"));var m=d.map(l=>[l.style.paddingTop,l.style.paddingBottom]);b.style.lineHeight="1.32";d.forEach(l=>{var n=c.getComputedStyle(l);parseFloat(n.paddingTop)>4&&(l.style.paddingTop="4px");parseFloat(n.paddingBottom)>4&&(l.style.paddingBottom="4px")});if(t(b))return!0;b.style.lineHeight=g;d.forEach((l,n)=>{l.style.paddingTop=m[n][0];l.style.paddingBottom=
+m[n][1]});a.style.paddingTop=e;a.style.paddingBottom=f;k.forEach((l,n)=>{l.style.marginTop=h[n]});return!1}async function D(){r.fonts&&r.fonts.ready&&await r.fonts.ready;await Promise.all(Array.from(r.images).map(a=>a.complete?null:new Promise(b=>{a.onload=a.onerror=b})))}function aa(){var a=0;for(let b of Array.from(r.querySelectorAll(".page-content"))){let c=b.clientWidth;if(c)for(let d of Array.from(b.querySelectorAll("table"))){let e=!1,f=()=>d.getBoundingClientRect().width>c+1||d.scrollWidth>
+c+1,g=()=>{var k=Array.from(d.querySelectorAll("th"));return k.length<3||!k.some(h=>(r.defaultView||window).getComputedStyle(h).whiteSpace==="nowrap")?!1:Array.from(d.rows[0]?d.rows[0].cells:[]).some(h=>h.getBoundingClientRect().width<130&&h.innerText.trim().length>20)};if(f()||g())d.querySelectorAll("th").forEach(k=>{k.style.whiteSpace="normal"}),e=!0;f()&&(d.querySelectorAll("td").forEach(k=>{(r.defaultView||window).getComputedStyle(k).whiteSpace==="nowrap"&&k.innerText.trim().length>12&&(k.style.whiteSpace=
+"normal")}),e=!0);f()&&(d.style.width="100%",d.style.tableLayout="fixed",d.querySelectorAll("th, td").forEach(k=>{k.style.overflowWrap="break-word";k.style.wordBreak="break-word"}),e=!0);e&&a++}}return a}async function M(a){r=a||document;await D();a=aa();var b=u();a={pagesBefore:b.length,splits:[],merged:0,tablesFitted:a,unsplittable:0,scheme:null,footersRewritten:0};if(!b.length)return a;b=T(b);a.scheme=b;var c=0;for(let f=0;f<u().length&&c<60;f++){let g=u()[f],k=v(g);if(!k)continue;t(k)&&F(k)<.6&&
+(a.merged+=L(g,f));if(t(k))continue;if(f===u().length-1&&C(g)){a.squeezed=(a.squeezed||0)+1;continue}var d=Z(g);if(d.split){c++;a.splits.push({page:f+1,kind:d.kind});if(d=u()[f+1])a.merged+=L(d,f+1);!t(k)&&C(g)&&(a.squeezed=(a.squeezed||0)+1)}else C(g)?a.squeezed=(a.squeezed||0)+1:a.unsplittable++}var e=u();e.forEach((f,g)=>{g===e.length-1?(f.style.breakAfter="auto",f.style.pageBreakAfter="auto"):(f.style.removeProperty("break-after"),f.style.removeProperty("page-break-after"))});a.pagesAfter=e.length;
+(c||a.merged)&&b&&(a.footersRewritten=U(b));return a}function N(a){for(let b of Array.from(a||[])){if(b.type===CSSRule.MEDIA_RULE){a=b.media.mediaText;let c=a.split(",").map(d=>{d=d.trim();return/^(only\s+)?print\b/i.test(d)?d.replace(/^(only\s+)?print/i,"all"):/^(only\s+)?screen\b/i.test(d)||/^not\s+print\b/i.test(d)?"not all":d}).join(", ");c!==a&&(b.media.mediaText=c)}b.cssRules&&N(b.cssRules)}}function ba(a){for(let b of Array.from(a.styleSheets)){let c;try{c=b.cssRules}catch(d){continue}N(c)}}
+async function ca(a=300,b=2E3){r=document;await D();await new Promise(c=>{function d(){clearTimeout(e);clearTimeout(f);g.disconnect();c()}var e=setTimeout(d,a),f=setTimeout(d,b),g=new MutationObserver(()=>{clearTimeout(e);e=setTimeout(d,a)});g.observe(document.documentElement,{subtree:!0,attributes:!0,attributeFilter:["src","style"]})});await D()}function da(a){r=document;var b=u();if(!b.length)return!1;var c=b[0].parentNode;if(!b.every(f=>f.parentNode===c))return!1;a=Array.from(a.querySelectorAll(".page")).filter(E);
+if(!a.length)return!1;var d=b[b.length-1].nextSibling,e=document.createDocumentFragment();for(let f of a)e.appendChild(document.importNode(f,!0));b.forEach(f=>f.remove());c.insertBefore(e,d);return!0}function ea(a){var b=a.querySelector('style[data-bard-print-reset="true"]');b||(b=a.createElement("style"),b.setAttribute("data-bard-injected","true"),b.setAttribute("data-bard-print-reset","true"),b.textContent=":where(table) { font-size: inherit; line-height: inherit; font-weight: inherit; font-style: inherit; font-variant: inherit; } :where(.page) { width: 210mm; height: 297mm; } @media print { html, body { padding: 0 !important; margin: 0 !important; border: none !important; background: none !important; } .page { margin: 0 !important; border: none !important; break-after: page; page-break-after: always; } .page:last-of-type { break-after: auto !important; page-break-after: auto !important; } }",
+(a.head||a.documentElement).appendChild(b))}function O(a){var b=Array.from(a.querySelectorAll("style")).map(e=>e.textContent||"").join("\n").match(/@page\s*\{[^}]*\bsize\s*:\s*([^;!}]+)/i);if(b){var c=b[1].trim().replace(/\s+/g," "),d=b="";/^(?:a4\s+)?landscape$/i.test(c)?(b="297mm",d="210mm"):/^(?:a4\s+)?portrait$/i.test(c)||/^a4$/i.test(c)?(b="210mm",d="297mm"):/^letter\s+landscape$/i.test(c)?(b="11in",d="8.5in"):/^letter(?:\s+portrait)?$/i.test(c)?(b="8.5in",d="11in"):(c=c.split(" "),c.length===
+2&&/^[\d.]+(mm|cm|in|pt|px)$/i.test(c[0])&&/^[\d.]+(mm|cm|in|pt|px)$/i.test(c[1])&&(b=c[0],d=c[1]));b&&d&&(c=a.querySelector('style[data-bard-page-size-sync="true"]'),c||(c=a.createElement("style"),c.setAttribute("data-bard-injected","true"),c.setAttribute("data-bard-page-size-sync","true"),(a.head||a.documentElement).appendChild(c)),c.textContent=`.page { width: ${b} !important; height: ${d} !important; }`)}}async function fa(){ea(document);O(document);var a=document.createElement("iframe");a.setAttribute("aria-hidden",
+"true");a.setAttribute("tabindex","-1");a.style.cssText="position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;visibility:hidden;pointer-events:none;";document.body.appendChild(a);try{let b=null;try{b=a.contentDocument}catch(h){b=null}if(!b){let h=performance.now(),m=await M(document);m.ms=Math.round(performance.now()-h);m.measuredInFrame=!1;m.applied=!!(m.splits.length||m.merged||m.squeezed||m.tablesFitted);return m}let c=document.documentElement.cloneNode(!0);c.querySelectorAll("script").forEach(h=>
+h.remove());c.removeAttribute("data-bard-pagination-done");b.replaceChild(b.adoptNode(c),b.documentElement);let d=Array.from(b.querySelectorAll('link[rel="stylesheet"]'));await Promise.all(d.map(h=>h.sheet?Promise.resolve():new Promise(m=>{h.addEventListener("load",m,{once:!0});h.addEventListener("error",m,{once:!0});setTimeout(m,1500)})));ba(b);O(b);let e=b.querySelector(".page");if(e&&b.defaultView){let h=b.defaultView.getComputedStyle(e),m=Math.round(parseFloat(h.width))||794,l=Math.round(parseFloat(h.height))||
+1123;m>100&&l>100&&(a.style.width=m+"px",a.style.height=l+"px")}let f=performance.now(),g=await M(b);g.ms=Math.round(performance.now()-f);g.measuredInFrame=!0;(g.splits.length||g.merged||g.squeezed||g.tablesFitted)&&da(b)&&(g.applied=!0);r=document;let k=u();k.forEach((h,m)=>{m===k.length-1?(h.style.breakAfter="auto",h.style.pageBreakAfter="auto"):(h.style.removeProperty("break-after"),h.style.removeProperty("page-break-after"))});return g}finally{a.remove(),r=document}}async function P(){var a=document.documentElement;
+try{if(r=document,u().length){await ca();var b=await fa(),c={};for(let e of b.splits)for(let f of e.kind.split("+"))c[f]=(c[f]||0)+1;b.merged&&(c["underflow-merge"]=b.merged);var d={pagesBefore:b.pagesBefore,pagesAfter:b.pagesAfter===void 0?b.pagesBefore:b.pagesAfter,splits:b.splits.length,kinds:c,unsplittable:b.unsplittable,footerScheme:!!b.scheme,footersRewritten:b.footersRewritten,applied:!!b.applied,measuredInFrame:!!b.measuredInFrame,ms:b.ms};window.__bardPagePaginatorReport=d;console.info("[bard-page-paginator]",
+JSON.stringify(d));a.setAttribute("data-bard-pagination-done","1")}else a.setAttribute("data-bard-pagination-done","skipped")}catch(e){console.error("[bard-page-paginator] failed",e),a.setAttribute("data-bard-pagination-done","error")}}if(!window.__bardPagePaginatorStarted){window.__bardPagePaginatorStarted=!0;var r=document,X=/^H[1-6]$/,y="latn arab arabext beng deva fullwide gujr guru khmr knda laoo mlym mymr orya tamldec telu thai tibt hanidec".split(" "),x=new Map;for(let a of y){let b;try{b=
+new Intl.NumberFormat("en-u-nu-"+a,{useGrouping:!1})}catch(c){continue}for(y=0;y<=9;y++){let c=b.format(y);[...c].length!==1||x.has(c)||x.set(c,{nu:a,v:y})}}var S=/^(m{0,3})(cm|cd|d?c{0,3})(xc|xl|l?x{0,3})(ix|iv|v?i{0,3})$/i;document.readyState==="complete"?P():window.addEventListener("load",P,{once:!0})}})();
+</script><script data-bard-injected="true">
+(function() {
+  async function fetchFifeImageBlobUsingAlr(urlString) {
+    if (urlString.startsWith('blob:') || urlString.startsWith('data:')) {
+      throw new Error('Input URL is already a blob or data URL.');
+    }
+    var url = new URL(urlString, window.location.href);
+    url.searchParams.set('alr', 'yes');
+    for (var i = 0; i < 5; i++) {
+      var response = await fetch(url.toString(), {credentials: 'include'});
+      if (!response.ok) {
+        throw new Error('Fetch received not OK response: ' + response.status);
+      }
+      var contentType = response.headers.get('content-type');
+      if (!contentType || !contentType.startsWith('text/plain')) {
+        var blob = await response.blob();
+        if (blob.size > 0 && blob.type.startsWith('image/')) {
+          return blob;
+        }
+        throw new Error('Fetched blob is not a valid image.');
+      }
+      url = new URL(await response.text());
+    }
+    throw new Error('Exceeded maximum number of redirects.');
+  }
+
+  async function updateImageSourcesUsingAlr() {
+    var imgs = Array.from(document.querySelectorAll('img'));
+    await Promise.all(imgs.map(async function(img) {
+      if (img.src && img.src.includes('googleusercontent')) {
+        try {
+          var blob = await fetchFifeImageBlobUsingAlr(img.src);
+          img.src = URL.createObjectURL(blob);
+        } catch (e) {}
+      }
+    }));
+
+    var elements = document.querySelectorAll('[style*="googleusercontent"]');
+    var urlRegex = /url\((['"]?)(https?:\/\/.*?googleusercontent.*?)\1\)/;
+    await Promise.all(Array.from(elements).map(async function(el) {
+      var bg = el.style.backgroundImage;
+      var match = bg ? bg.match(urlRegex) : null;
+      if (match && match[2]) {
+        try {
+          var blob = await fetchFifeImageBlobUsingAlr(match[2]);
+          var blobUrl = URL.createObjectURL(blob);
+          el.style.backgroundImage = bg.replace(match[2], blobUrl);
+        } catch (e) {}
+      }
+    }));
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', updateImageSourcesUsingAlr);
+  } else {
+    updateImageSourcesUsingAlr();
+  }
+})();
+</script></body></html>
